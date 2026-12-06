@@ -194,73 +194,96 @@ The phases run in the order in which each depends on the last. The environment i
 
 ## Design concepts
 
-> **To write** (S1 pp. 14–15). At a conceptual level, with cross-references to Element 7 for detail. A concept the model does not use gets one sentence saying so. Give the reasoning behind design choices here where it is short.
+<!-- Agreed in the Claude doc "ODD Element 4: Design concepts": 4.1-4.8 on 2026-12-01, 4.9-4.11 on 2026-12-06. Open: table numbering (Tables X, Y, Z, W). -->
 
 ### 4.1 Basic principles
 
-> **To write** (S1 p. 15). The concepts, theories, hypotheses or modelling approaches behind the design, at system and agent level; how they enter the model; whether the agent behaviours rest on new or existing theory.
->
-> **Material.** The palimpsest model and carrying capacity (Ch. 5 §5.1); [assumptions C1–C10](../wiki/model/assumptions.md); [palimpsest sufficiency](../wiki/questions/palimpsest-sufficiency.md).
+The model is of the hypothesis-testing type (following Lake, 2014) and tests the plausibility of the palimpsest hypothesis (1.1). The short-term movement, characteristic of pastoral mobility, from which the palimpsest emerges lies below the resolution of radiocarbon and ceramic dating (Cribb, 1991; Hammer, 2025). ABM suits a test of this hypothesis, as a regional record emerging from the yearly decisions of individual households is hypothesized, taking advantage of the method's focus on individuals (Lake, 2015; Romanowska et al., 2021). The model results are evaluated by a pattern-oriented approach (POM; Grimm et al., 2005), using two patterns (1.2). The model's basic principles are given and are not tested, as it tests only whether the processes they describe suffice to generate patterns similar to the record's.
+
+The households' behavioural rules rest on existing ethnographic and archaeological descriptions of pastoral nomadism, cited with each process in 3.2. The rules are general, simplified and tentative: they are meant to be broadly consistent with the palimpsest hypothesis, and do not aspire to replicate exactly how the Iron Age IIA population behaved. Several rules rest on the concept of carrying capacity, defined as 'the population that a given area can support' (Hartvigsen, 2013; on its complicated use in archaeology see e.g. Glassow, 1978; Caple and Løvschal, 2025). The model uses carrying capacity in a generalised sense. The suitability of each cell combines permanent and dynamic variables (2.1, 7.1, 7.2). Households weigh these factors through one weighted suitability score. The weights are calibrated, as the balance between the factors is not assumed, and estimating that balance, which represents households' priorities, is the model's secondary purpose (1.1, 7.1). Carrying capacity also sets the number of households, the rejection of camps whose surroundings are too poor, and the herd a territory can support (2.1, 7.4, 7.6). The number of households and the herd size capacity are derived from Rosen and Finkelstein (1992; following Seligman et al., 1962) with adaptations (2.1, 7.6).
 
 ### 4.2 Emergence
 
-> **To write** (S1 p. 16). Which key outputs emerge from agent behaviour, and from which behaviours and variables; which outputs are imposed by rules, and by which; why.
->
-> **Material.** [Site classification](../wiki/mechanisms/site-classification.md): the site pattern and the compound share emerge from accumulated occupation.
+The model has two emergent patterns - regional distribution of sites and ratio of enclosed compounds to other sites (1.2), which are used to evaluate the model's performance. Both accumulate from the households' yearly decisions over a run. The distribution of sites emerges from households' camp choices each year (7.1–7.5). The enclosed compounds to other sites ratio (ec-os ratio) emerges from households' economy (7.6–7.8). Both patterns also depend on the occupation history, the record of the households' past use of the land (7.2).
+
+The translation of the simulated record into sites is imposed by an observation rule: a cell becomes a site once its accumulated occupation reaches a threshold, and every cell that held an enclosed compound becomes an enclosed compound site (4.11, 7.10).
 
 ### 4.3 Adaptation
 
-> **To write** (S1 pp. 16–17). For each adaptive behaviour: the decision, the alternatives, the inputs, whether objective-seeking is direct or indirect, and how the choice is made.
->
-> **Material.** [Camp and territory placement](../wiki/mechanisms/camp-and-territory-placement.md), [enclosure construction](../wiki/mechanisms/enclosure-construction.md), [crisis and replacement](../wiki/mechanisms/crisis-and-replacement.md).
+Households make the adaptive decisions below each year (Table X). Choices among locations are direct objective-seeking: each candidate is scored by an objective measure and drawn at random, with a probability that rises with its score (4.4). The other decisions are indirect objective-seeking: they follow threshold rules assumed to convey success.
+
+| Decision | Alternatives | Inputs | How it is made |
+|---|---|---|---|
+| Main camp location | The cells of the placement raster (2.2) | The personal suitability surface (7.3): shared suitability adjusted by the household's own past experience; this year's territories; local capacity (7.4) | Weighted random draw by the objective measure (4.4); an overcrowded or poor area is rejected by thresholds. |
+| Territory size | Three radii | The suitability around the main camp  | Threshold rule: territory widens as suitability is lower (7.4) |
+| Family camps location | The cells of the household territory | The household personal suitability surface (7.4, 7.5) | Weighted random draw by the objective measure (4.4) |
+| Use an enclosed compound | Reuse, build, or neither | Prosperity index, manpower, surplus and year; whether a recent unoccupied enclosed compound is nearby | Threshold rules; build only if none is available to reuse (7.8) |
+| Which enclosed compound to reuse | The recent unoccupied enclosed compounds nearby | Time since last use, ownership, and the pasture and cultivable land at each | Weighted random draw by the objective measure (4.4, 7.8) |
+| Where to build a new enclosed compound  | Earlier enclosed compounds in the territory, and cells of the territory more suitable than the camp's surroundings | Suitability, pasture and cultivable land; the age and ownership of earlier enclosed compounds | Weighted random draw by the objective measure (4.4, 7.8) |
+| Herd size | Cull, sell, buy, or keep | The herd size needed, surplus and herd size (7.7, 7.9) | Threshold rules |
 
 ### 4.4 Objectives
 
-> **To write** (S1 pp. 17–18). For behaviours that seek an objective directly: what the measure represents, what drives it, how it is calculated, and why.
->
-> **Material.** No explicit objective function (odd-map). Placement draws in proportion to suitability³; enclosure decisions use the prosperity index (Q uncapped; never above 1 in the calibrated runs, Itay 2026-10-26).
+Camp choice is direct objective-seeking. Its objective measure is the personal suitability score of each cell, which estimates how productive the cell and its surroundings would be for the household, given the shared environment and the household's own experience (7.3). The household draws its main and family camps at random in proportion to the cube of this score, so more productive cells are likelier, but not certain, to be chosen (7.4). The choice of which enclosed compound to reuse, or of a site for a new one, scores its candidates in the same way (7.8). The other decisions follow threshold rules on the household's current state, such as the prosperity index, and use no objective measure (4.3).
 
 ### 4.5 Learning
 
-> **To write** (S1 pp. 18–19). Which behaviours include learning, how it is represented, and why.
->
-> **Material.** [Memory and territorial attachment](../wiki/mechanisms/memory-and-territorial-attachment.md): the home-range centre (from last year's camp) and the camp memory change where a household camps.
+Learning is not implemented, as the rules by which households decide do not change over a run (Grimm et al., 2020). A household's experience enters its decisions through its camp memory and home-range attachment, which adjust its personal suitability score, the objective measure of camp choice (4.4, 7.3).
 
 ### 4.6 Prediction
 
-> **To write** (S1 p. 19). How behaviours use explicit or implicit prediction, and why.
->
-> **Material.** None in the model; state it.
+Households make no explicit predictions, they estimate neither future conditions nor the consequences of their decisions. Camp choice rests on an implicit prediction, that a cell's current suitability and the household's past experience of it indicate how productive it will be during the year's occupation (4.4, 7.3). This is a simple way to produce plausible camp choices; the model does not aim to represent how households forecast the consequences of these decisions.
 
 ### 4.7 Sensing
 
-> **To write** (S1 pp. 19–20). What agents sense about themselves and others, the range of sensing, whether values are known exactly, and why.
->
-> **Material.** Camp choice senses the whole map; local radii: 20 cells (prosperity, territory size), the territory (pasture, herd capacity). [Suitability](../wiki/mechanisms/suitability-surface.md), [degradation](../wiki/mechanisms/within-year-degradation.md).
+Households know their own state exactly (2.2) and sense their environment and other households as listed below (Table Y). Sensed values are known exactly, with no noise. A household's better knowledge of areas it had previously used, and its experience in them, enter through its personal suitability score, which adjusts the shared suitability around its home range, last year's territory and past camps (7.3). This assumes that households knew well the region they return to year after year (e.g. Avni, 1996; Galilee, 2013; Hammer, 2014; Meraiot et al., 2021).
+
+| What is sensed | Range | Used for |
+|---|---|---|
+| Shared suitability, adjusted into the personal suitability score by the household's knowledge and experience | Every cell of the placement area | Main camp location (7.4) |
+| Other households' territories and camps set this year; the area's suitability | 20 cells around a candidate camp | Rejecting an overcrowded or poor area (7.4) |
+| Mean shared suitability | 20 cells around the camp | Territory size; Q (7.4, 7.8) |
+| Personal suitability score | The territory | Family camps location (7.4) |
+| Pasture, resource exhaustion and cultivable land | The territory | Herd size and surplus (7.6, 7.7) |
+| Mean suitability around a camp, after it is placed | 5 cells around a family camp; the territory for the main camp | Camp memory (7.3) |
+| Enclosed compounds: age, ownership, occupation this year; pasture, cultivable land and suitability at each site | 20 cells around the camp (reuse); the territory (build) | Which enclosed compound to reuse; where to build a new one (7.8) |
 
 ### 4.8 Interaction
 
-> **To write** (S1 pp. 20–21). The kinds of interaction, direct or mediated; their range; who interacts with whom; why.
->
-> **Material.** Mediated through the environment: within-year degradation, the occupation history layers, the overlap rule, shared compounds (reuse only of unoccupied compounds). [Degradation](../wiki/mechanisms/within-year-degradation.md), [history layers](../wiki/mechanisms/occupation-history-layers.md), [enclosures](../wiki/mechanisms/enclosure-construction.md).
+Households interact only through shared resources; they never act on one another directly and do not communicate (Table Z). Coordination between neighbouring households is thus represented through the environment (3.2).
+
+| Interaction | Through | Range | Who with whom |
+|---|---|---|---|
+| Degradation | The shared suitability, lowered around each camp as it is placed (7.5) | Around each camp; the rest of the year | Each household with those placed after it that year |
+| Crowding | The territories and camps already set that year (7.4) | 20 cells around a candidate camp; the year | Each household with those placed before it that year |
+| Resource exhaustion | Resource exhaustion around the cells used by all households, from past camps and enclosed compound events (7.2) | 20 cells around each used cell; fading over the following years | All households, across years |
+| Reuse of places | Reuse potential, which draws every household to cells any household has used, above all enclosed compounds (7.2); and the reuse of another household's recent enclosed compound, unless another household occupies it that year (7.8) | Each used cell, fading over the following years; enclosed compounds within 20 cells of the camp | Households using the same places, across years |
 
 ### 4.9 Stochasticity
 
-> **To write** (S1 p. 21). Which processes are stochastic and why.
->
-> **Material.** Every random draw: rainfall-year order, camp draws, initial and replacement herds, herd-growth and decline noise, manpower drift, memory pruning, enclosure scoring and choice, household order. Per-run generators and the seeded Mesa schedule ([overview › Initialisation](../wiki/model/overview.md#initialisation)).
+Random draws are used to introduce variation, between households or from year to year, whose causes are not modelled explicitly, and ensure no household is favoured (Table W). Probabilities and ranges of variation are assumed.
+
+| Process | What is drawn | Why |
+|---|---|---|
+| Rainfall years (3.2) | The order of the observed rainfall years, once per run; each year is used once | Interannual variation in rainfall (3.2) |
+| Household order (3.3) | The order of the households, anew for each pass and every year | To ensure no household gains from its place in the order (3.3) |
+| Herds of new households (5, 7.9) | Each initial household's herd, as the sum of one draw per nuclear family | To introduce variability to the households' herd dynamics |
+| Camp memory (7.3) | Whether each camp older than 15 years is forgotten, more likely the older it is | Imperfect memory of past camps, without representing how forgetting works |
+| Camp locations (7.4) | The main camp and the nine family camps, each drawn at random, weighted by its personal suitability score (7.4), every year from Year 0 | Better cells are more likely to be selected, though not certain; the draw stands for household considerations which are not modelled or are unknown |
+| Herd growth and decline (7.6) | A random factor on the year's rate of growth or decline | Variation in herd demography from causes which are not modelled |
+| Enclosed compound choice (7.8) | Which enclosed compound to reuse, or where to build a new one: each candidate's score is varied at random and one is drawn in proportion to its score; also whether new cells are considered at all | As for camp locations |
+| Manpower (7.7) | Random gains and losses each year | Variation in household size, the model's only representation of demography (3.2) |
+| Random numbers (5) | All of the above, from random number generators derived from one seed per run | To make each run reproducible from its seed |
 
 ### 4.10 Collectives
 
-> **To write** (S1 pp. 21–22). Any collectives, whether they emerge or are explicit entities, and how they interact with agents.
->
-> **Material.** The model includes no collectives: the nuclear families inside a household are not agents.
+The model has no collectives.
 
 ### 4.11 Observation
 
-> **To write** (S1 pp. 22–23). The key outputs used in analysis and how they are collected from the runs; any techniques that make model output comparable with the record.
->
-> **Material.** [Site classification](../wiki/mechanisms/site-classification.md) (threshold 0.6), [calibration objective](../wiki/mechanisms/calibration-objective.md), per-run outputs ([inventory › Outputs](../wiki/model/inventory.md#outputs-not-in-git)).
+The key output of a run is a simulated record of sites, as both patterns are regional (1.2). Each year's occupation layer (2.2) is stored in the bookkeeping phase (3.1), and at the end of the run the stored layers are summed and translated into sites by an observation rule (4.2, 7.10). The two patterns are measured on the simulated record as on the observed one (1.2).
+
+To check the households' dynamics, each household's manpower, herd, surplus, prosperity index, position, enclosed compounds and the environmental quality around its camp (Q) (2.2) are recorded at initialisation and in every bookkeeping phase.
 
 ## Details
 
