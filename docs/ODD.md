@@ -30,6 +30,8 @@ The pattern is measured with a standard deviational ellipse, centred on the mean
 
 **Pattern 2: the site-type ratio.** Enclosed compounds, structures with a central courtyard enclosed by a casemate wall, are thought in the literature to be the central nodes of this phenomenon (e.g. Aharoni et al., 1960; Rothenberg, 1967; Meshel, 1975; Haiman, 1992; Cohen and Cohen Amin, 2004; Finkelstein, 2014). Sites with an enclosed compound are a small minority, and they may also include circular structures, rectangular structures, towers, four-room houses or unclassified structures. The other sites have no enclosed compound and consist of these structure types alone, singly or in combination. The site classification follows Lubel (2026). The two types are hypothesized to contribute to the archaeological record differently: the other sites record frequent, short-lived repositioning of small social units (e.g. nuclear families), whereas the enclosed compounds were probably reoccupied and reused over longer intervals (Ben-Yosef, 2026; Lubel and Davidovich, in press). The palimpsest hypothesis takes the enclosed compounds to be communal, kin-based, multi-purpose territorial centres, built from accumulated household surplus and reused over the years. The ratio of enclosed compounds to other sites therefore tests whether the households' decisions to build and reuse enclosed compounds produce them at a frequency resembling the observed one.
 
+**Table S1.** The two patterns: observed values and tests.
+
 | Pattern | Observed value (463 sites) | Test |
 |---|---|---|
 | 1. Regional distribution of all sites | Standard deviational ellipse at 2 SD: mean centre 168,385 E, 515,557 N (ITM); semi-axes 33.3 and 15.2 km (2.2:1); area 1,589 km²; long axis 55.7° anticlockwise from east | Overlap of the observed and simulated ellipses, as intersection over union (IoU) |
@@ -66,7 +68,7 @@ The model contains three types of entities: Households, Environment (represented
 
 The state variables in the model are split for convenience of presentation by entity: households, environment and enclosed compounds.
 
-**Households** (`Household_Agent`; values from `Code/model.py` at `b5a951f`)
+**Table S2.** Households (`Household_Agent`; values from `Code/model.py` at `b5a951f`)
 
 | Variable (code) | Type and units | Static or dynamic | Initial value | Meaning |
 |---|---|---|---|---|
@@ -83,7 +85,7 @@ The state variables in the model are split for convenience of presentation by en
 | Environmental quality, Q (`env_quality`) | real number; dimensionless | derived, each year | none | mean shared suitability within 20 cells of the camp ÷ 10 |
 | Personal suitability surface (`own_suitability_raster`, `home_memory_bonus`) | 318 × 280 grid of real numbers; suitability scale | derived, rebuilt each year | none | the shared surface plus the household's home-range, camp-memory and territory bonuses; the household draws its camps from it |
 
-**Environment: global variables** (`NomadModel`)
+**Table S3.** Environment: global variables (`NomadModel`)
 
 | Variable (code) | Type and units | Static or dynamic | Meaning |
 |---|---|---|---|
@@ -94,7 +96,7 @@ The state variables in the model are split for convenience of presentation by en
 | Enclosed compound events (`enclosures`) | list of (cell, (x, y) integers; year, integer; household) | dynamic | every build and reuse so far; this list is the state of the enclosed compounds |
 | Waiting replacements (`scheduled_new_agents`) | list of (herd, integer goats; surplus, real number in surplus units) | dynamic | the herd and surplus of households that failed this year, handed to their replacements at the start of the next |
 
-**Environment: grid layers** (318 × 280 cells)
+**Table S4.** Environment: grid layers (318 × 280 cells)
 
 | Layer (code) | Type and scale | Static or dynamic | Meaning |
 |---|---|---|---|
@@ -113,7 +115,7 @@ The state variables in the model are split for convenience of presentation by en
 | Negev Highlands outline (`ext_raster`) | integer, 0 or 1 | static | suitability is 0 outside it |
 | Placement area (`place_raster`) | integer, 0 or 1 | static | where camps may be placed; the band between it and the outline is the buffer |
 
-**Enclosed compounds** (records in `enclosures`)
+**Table S5.** Enclosed compounds (records in `enclosures`)
 
 | Variable | Type and units | Static or dynamic | Meaning |
 |---|---|---|---|
@@ -194,7 +196,7 @@ The phases run in the order in which each depends on the last. The environment i
 
 ## Design concepts
 
-<!-- Agreed in the Claude doc "ODD Element 4: Design concepts": 4.1-4.8 on 2026-12-01, 4.9-4.11 on 2026-12-06. Open: table numbering (Tables X, Y, Z, W). -->
+<!-- Agreed in the Claude doc "ODD Element 4: Design concepts": 4.1-4.8 on 2026-12-01, 4.9-4.11 on 2026-12-06. -->
 
 ### 4.1 Basic principles
 
@@ -210,7 +212,9 @@ The translation of the simulated record into sites is imposed by an observation 
 
 ### 4.3 Adaptation
 
-Households make the adaptive decisions below each year (Table X). Choices among locations are direct objective-seeking: each candidate is scored by an objective measure and drawn at random, with a probability that rises with its score (4.4). The other decisions are indirect objective-seeking: they follow threshold rules assumed to convey success.
+Households make the adaptive decisions below each year (Table S6). Choices among locations are direct objective-seeking: each candidate is scored by an objective measure and drawn at random, with a probability that rises with its score (4.4). The other decisions are indirect objective-seeking: they follow threshold rules assumed to convey success.
+
+**Table S6.** Households' adaptive decisions.
 
 | Decision | Alternatives | Inputs | How it is made |
 |---|---|---|---|
@@ -236,7 +240,9 @@ Households make no explicit predictions, they estimate neither future conditions
 
 ### 4.7 Sensing
 
-Households know their own state exactly (2.2) and sense their environment and other households as listed below (Table Y). Sensed values are known exactly, with no noise. A household's better knowledge of areas it had previously used, and its experience in them, enter through its personal suitability score, which adjusts the shared suitability around its home range, last year's territory and past camps (7.3). This assumes that households knew well the region they return to year after year (e.g. Avni, 1996; Galilee, 2013; Hammer, 2014; Meraiot et al., 2021).
+Households know their own state exactly (2.2) and sense their environment and other households as listed below (Table S7). Sensed values are known exactly, with no noise. A household's better knowledge of areas it had previously used, and its experience in them, enter through its personal suitability score, which adjusts the shared suitability around its home range, last year's territory and past camps (7.3). This assumes that households knew well the region they return to year after year (e.g. Avni, 1996; Galilee, 2013; Hammer, 2014; Meraiot et al., 2021).
+
+**Table S7.** What households sense.
 
 | What is sensed | Range | Used for |
 |---|---|---|
@@ -250,7 +256,9 @@ Households know their own state exactly (2.2) and sense their environment and ot
 
 ### 4.8 Interaction
 
-Households interact only through shared resources; they never act on one another directly and do not communicate (Table Z). Coordination between neighbouring households is thus represented through the environment (3.2).
+Households interact only through shared resources; they never act on one another directly and do not communicate (Table S8). Coordination between neighbouring households is thus represented through the environment (3.2).
+
+**Table S8.** Interactions between households.
 
 | Interaction | Through | Range | Who with whom |
 |---|---|---|---|
@@ -261,7 +269,9 @@ Households interact only through shared resources; they never act on one another
 
 ### 4.9 Stochasticity
 
-Random draws are used to introduce variation, between households or from year to year, whose causes are not modelled explicitly, and ensure no household is favoured (Table W). Probabilities and ranges of variation are assumed.
+Random draws are used to introduce variation, between households or from year to year, whose causes are not modelled explicitly, and ensure no household is favoured (Table S9). Probabilities and ranges of variation are assumed.
+
+**Table S9.** Random draws.
 
 | Process | What is drawn | Why |
 |---|---|---|
