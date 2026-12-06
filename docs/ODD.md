@@ -299,15 +299,32 @@ To check the households' dynamics, each household's manpower, herd, surplus, pro
 
 ### 5. Initialization
 
-> **To write** (S1 pp. 23–25; checklist p. 25). Which entities are created and how many, how all state variables get their starting values, how initial locations are set, any initial structures, site-specific data used and how it was prepared, whether experiments vary the initialization, and the reasons for the main choices.
->
-> **Material.** [Overview › Initialisation](../wiki/model/overview.md#initialisation), [parameters › Population and initialisation](../wiki/model/parameters.md#population-and-initialisation). Nine households from the extent; Year-0 territory radius 25; Year-0 camp memory within 20 cells; 75 observed rainfall years, each used once per run.
+<!-- Agreed 2026-12-06 in the Claude doc "ODD Element 5: Initialisation". -->
+
+Each run is initialised from a single seed, from which all its random number generators are derived (4.9). The sensitivity analysis also varies the number of households. The model is spatially explicit, built from actual data from the Negev Highlands: four permanent layers and two masks (Table S10). These layers are separated from the annual layers, which are input data (6), and from the dynamic layers, computed during the run (7.2), only for technical reasons. The order of the observed rainfall years is drawn at the start of the run, and Year 0 uses the first of them (4.9). The run starts from an unoccupied landscape.
+
+**Table S10.** The permanent layers and masks that create the model world. The layers were rescaled to the 0–10 suitability scale by fuzzy membership functions in ArcGIS Pro (Fusco and de Runz, 2020).
+
+| Layer | Source | Processing | Rescaling to 0–10 |
+|---|---|---|---|
+| Tell el-Qudeirat–Faynan corridor | Locations of Tell el-Qudeirat and the Faynan copper district | Walking-time cost-distance to the least-cost route between them, by Tobler's hiking function (Tobler, 1993; Herzog, 2020) | Decreasing fuzzy function; midpoint 4 h walking, spread 1 |
+| Permanent water | Springs and wells, from topographic maps and other sources. Man-made sources, such as cisterns, are left out, as it is unknown which of them date to the Iron Age and which are later | Walking-time cost-distance, by Tobler's hiking function | Decreasing fuzzy function; midpoint 3 h walking, spread 1 |
+| Mean annual rainfall | IMS station records | Inverse distance weighting (IDW); less reliable far from any station | Linear, 0 to 100 mm |
+| Slope | JAXA ALOS PALSAR DEM, 12.5 m | Slope in degrees | Decreasing fuzzy function; midpoint 15°, spread 3. Cells below 1 (very steep ground, such as cliffs) are set to 0 in the composite (7.1) |
+| Outline (`ext_raster`) | The natural topographic limits of the Negev Highlands, cut at the Israel–Egypt border | Binary mask, about 3,251 km², buffer included; suitability is 0 outside it | — |
+| Placement area (`place_raster`) | The Israeli Negev Highlands | Binary mask, about 2,347 km², leaving out the Egyptian side and the eastern lowlands; camps are placed only inside it | — |
+
+Nine households are created at the start of each run (2.1). Each household's herd H, in goats, is the sum of one random draw for each of its ten nuclear families, around a mean derived from Rosen and Finkelstein (1992) with adaptations (Eq. S1; 4.9). Its manpower M, in people, follows from the herd (Eq. S2). Its surplus starts at zero, and its camp memory, enclosed compound memory, territory and home-range centre are empty (2.2). Year 0's placement is part of initialisation (3.1). The households place one after another, in the order in which they were created. Each draws its main camp from the shared suitability alone, as it has no experience yet (7.3), and then sets its territory and nine family camps (7.4, 7.5).
+
+$$H = \sum_{f=1}^{10} \lfloor X_f \rfloor, \quad X_f \sim N(105,\ 15^2) \qquad \text{(Eq. S1)}$$
+
+$$M = \max\left(35,\ \lfloor H / 20 \rfloor\right) \qquad \text{(Eq. S2)}$$
 
 ### 6. Input data
 
 > **To write** (S1 pp. 25–26; checklist p. 26). Whether input data drive variables or events during a run; what each input represents, its units and source; how it was collected or prepared; any input produced by another model.
 >
-> **Material.** [Inventory › Input data](../wiki/model/inventory.md#input-data-not-in-git-zenodo-105281zenodo20473345), [suitability surface](../wiki/mechanisms/suitability-surface.md). Yearly array 0 rainfall, array 1 agricultural potential, array 2 pasture (year 74's no-data cells set to 0); the Tell el-Qudeirat layer is the corridor; masks `ext_raster` and `place_raster`; calibration sites `P_for_calib_strict.shp`. Data DOI 10.5281/zenodo.20473345.
+> **Material.** [Inventory › Input data](../wiki/model/inventory.md#input-data-not-in-git-zenodo-105281zenodo20473345), [suitability surface](../wiki/mechanisms/suitability-surface.md). Yearly array 0 rainfall, array 1 agricultural potential, array 2 pasture (year 74's no-data cells set to 0); the permanent layers and the masks are in 5 (Table S10); calibration sites `P_for_calib_strict.shp`. Data DOI 10.5281/zenodo.20473345.
 
 ### 7. Submodels
 
