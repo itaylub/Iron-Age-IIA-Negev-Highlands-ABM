@@ -322,59 +322,210 @@ $$M = \max\left(35,\ \lfloor H / 20 \rfloor\right) \qquad \text{(Eq. S2)}$$
 
 ### 6. Input data
 
-> **To write** (S1 pp. 25–26; checklist p. 26). Whether input data drive variables or events during a run; what each input represents, its units and source; how it was collected or prepared; any input produced by another model.
->
-> **Material.** [Inventory › Input data](../wiki/model/inventory.md#input-data-not-in-git-zenodo-105281zenodo20473345), [suitability surface](../wiki/mechanisms/suitability-surface.md). Yearly array 0 rainfall, array 1 agricultural potential, array 2 pasture (year 74's no-data cells set to 0); the permanent layers and the masks are in 5 (Table S10); calibration sites `P_for_calib_strict.shp`. Data DOI 10.5281/zenodo.20473345.
+The model is driven by one input, a yearly stack of three layers: the year's rainfall and, derived from it, pasture and cultivable land (Table S11; 2.1). The stack holds 75 rainfall years, one for each year of a run (2.3). Year 0 reads the first year in the run's random order at initialisation (5), and every later year reads the next in the environment update (3.1), so each of the 75 is used once (4.9). The layers were prepared by GIS processing in ArcGIS Pro before the model runs.
+
+**Table S11.** The yearly layers that drive the model, on the 0–10 suitability scale as in Table S10.
+
+| Layer | Source | Processing | Rescaling to 0–10 |
+|---|---|---|---|
+| Current-year rainfall (7.1) | IMS station records for the hydrological years (August–July) 1957/58 to 2020/21 with at least 20 stations reporting; some years are included more than once, to make up 75 | IDW, as for mean annual rainfall (Table S10) | Linear, 0 to 100 mm |
+| Pasture (7.6, 7.7, 7.8) | Vegetation types (Danin, 1983; Ron et al., 2024) and the year's rainfall | Each cell's pastoral value, set by its vegetation type (0–10), multiplied by the year's rainfall layer and divided by 10 | None: the product is already on 0–10 |
+| Cultivable land (7.7, 7.8) | Loess and Hatzeva Formation patches (Geological Survey of Israel); drainage basins from the JAXA ALOS PALSAR DEM | Basins by D8 flow accumulation. A patch is cultivable in a year when its basin's rainfall has a mean above 75 mm and a 25th percentile above 60 mm. Walking-time cost-distance to the cultivable patches, by Tobler's hiking function | Decreasing fuzzy function; midpoint 3 h walking, spread 1; the cells of a patch itself get 3.33, as camping on the patch is not ideal |
+
+Opportunistic cultivation in the region relied on runoff from the slopes above the fields (Bruins, 2012; Garty et al., 2025). The model therefore reads the year's rainfall across the whole basin draining into each patch (Table S11). The two rainfall thresholds that mark a patch as cultivable are model-design choices, set around the drought level at which cultivation models treat the crop as failing (Garty et al., 2025); the other limitations are given in Table S10 and 3.2.
 
 ### 7. Submodels
 
-> **To write** (S1 pp. 27–28; checklist p. 28). Every submodel in its own subsection: equations, algorithms, parameters and how their values were chosen; any tests, calibration or analysis of the submodel on its own. Bring each wiki page to the current code first (the bodies still describe `2249331`).
-
 #### 7.1 Suitability surface
 
-> **Material.** [Suitability surface](../wiki/mechanisms/suitability-surface.md).
+The shared suitability S of each cell is the weighted sum of seven layers on 0–10 scale (four permanent layers (Table S10), current-year rainfall (Table S11), and resource exhaustion and reuse potential (7.2)). The sum is multiplied by two masks, which set S to 0 where slope suitability is below 1 or the cell lies outside the Negev Highlands outline (Table S10; Eq. S3). S therefore stays on the 0–10 scale, except where reuse potential, which has no upper bound, is high (2.2). The layers are added, as the simplest way to combine them (KISS), and are therefore all brought to the same scale. The weights are dimensionless and sum to 1. In the calibration, each weight was drawn as an integer from 0 to 7 and the seven were divided by their sum; the calibrated values are in 7.11. S is computed for Year 0 at initialisation (5) and again in each environment update (3.1); within the year it is lowered around each camp (7.5) and rebuilt at the next update.
+
+$$S(x,y) = m_{slope}(x,y)\, m_{ext}(x,y) \sum_{i=1}^{7} W_i L_i(x,y), \qquad \sum_{i=1}^{7} W_i = 1 \qquad \text{(Eq. S3)}$$
+
+where Lᵢ are the seven layers and Wᵢ their weights; m\_slope is 0 where slope suitability is below 1 and 1 elsewhere; m\_ext is 1 inside the Negev Highlands outline and 0 outside it.
 
 #### 7.2 Occupation history layers
 
-> **Material.** [Occupation history layers](../wiki/mechanisms/occupation-history-layers.md).
+Each cell holds an occupation history A, the record of its past occupation. In each environment update (3.1), A is halved, representing slow recovery (3.2), and the occupation layer of the year just ended (Table S4) is added to it (Eq. S4). Cells whose occupation reached 2 or more in that year are weighted × 1.5, marking cells that have been heavily invested in, whether by repeated visits of households and their families or by the building of enclosed compounds. Two layers of the suitability surface (7.1) are derived from A. Reuse potential is A × 5, cell by cell (Eq. S5). Resource exhaustion, standing for long-term environmental degradation, smooths A over a circle of 20 cells (5 km) and rescales it from 10 down to 0 (Eq. S6). Reuse stays in its cell, as occupation adds to the infrastructure of that cell, while exhaustion spreads, as occupation degrades the cells around it as well. The factor of 5 and the limit of 2 in Eq. S6 were set by face validation in preliminary runs. At Year 0 the history is empty, so reuse potential is 0 and resource exhaustion 10 everywhere.
+
+$$A_t(x,y) = 0.5\,A_{t-1}(x,y) + \begin{cases} 1.5\,O_{t-1}(x,y) & \text{if } O_{t-1}(x,y) \ge 2 \\ O_{t-1}(x,y) & \text{otherwise} \end{cases} \qquad \text{(Eq. S4)}$$
+
+$$R_t(x,y) = 5\,A_t(x,y) \qquad \text{(Eq. S5)}$$
+
+$$E_t(x,y) = 10 \cdot \min\!\left(1,\ \max\!\left(0,\ 1 - \tfrac{(K \ast A_t)(x,y)}{2}\right)\right) \qquad \text{(Eq. S6)}$$
+
+where t is the year, O the occupation layer (Table S4), R reuse potential, E resource exhaustion, ∗ convolution, and K the smoothing kernel: each cell within 20 cells weighted 1/(d + 1)², d being its distance in cells, with the weights normalised to sum to 1.
 
 #### 7.3 Memory and territorial attachment
 
-> **Material.** [Memory and territorial attachment](../wiki/mechanisms/memory-and-territorial-attachment.md).
+A household's memory of past experiences is represented by a memory of past encampments (both the main camp and the families), a general sense of territorial home-range attachment, both factoring into the household's personal suitability surface. Encampments enter the household's camp memory as a record of the cell, its year and its quality q (the mean shared suitability around the camp after its own degradation; within the territory for a main camp, within 5 cells for a family camp). The quality is measured after the stay, as that is when the household's memory of the camp begins. Memories up to 15 years old are always kept; older ones may be forgotten, and the older a memory, the more likely it is to go (Table S9). The household's home-range centre is set by its first camp, and each year it moves a tenth of the way towards last year's main camp. Those two factor into the household's personal suitability surface, P (7.4), which is the shared suitability surface with three bonuses added once a year (Eq. S7):
+
+1. a pull towards the home-range centre (Eq. S8);
+2. the camp memory, in which a remembered camp of quality 5 or more raises its cell and a poorer one lowers it (Eq. S9; 5 is the middle of the 0–10 scale, so a camp above it counts as a good experience and one below it as a bad one);
+3. a bonus around last year's territory (Eq. S10).
+
+A poor camp can lower its cell by no more than a good camp can raise it. The sizes and ranges of the bonuses, the fading of memories with the square root of their age, and the 15-year limit are assumed.
+
+$$P(x,y) = \max\!\big(0,\ S(x,y) + B(x,y) + M(x,y) + T(x,y)\big) \qquad \text{(Eq. S7)}$$
+
+$$B(x,y) = 5\,\exp\!\left(-\frac{D(x,y)^2}{2 \cdot 50^2}\right) \qquad \text{(Eq. S8)}$$
+
+$$M(x,y) = \sum_{\text{memories at } (x,y)} A, \qquad A = \begin{cases} 0.5\,q\,w & \text{if } q \ge 5 \\ -0.5\,w / \max(q,\,0.1) & \text{if } 0 < q < 5 \end{cases}, \qquad w = \frac{1}{\sqrt{t - t_c}} \qquad \text{(Eq. S9)}$$
+
+$$T(x,y) = \begin{cases} 2.5/(d(x,y) + 1) & \text{if } d(x,y) \le 20 \\ 0 & \text{otherwise} \end{cases} \qquad \text{(Eq. S10)}$$
+
+where S is the shared suitability (Eq. S3), B the home-range bonus, D the distance in cells from the home-range centre, d the distance in cells from last year's territory (0 inside it), M the memory term, the sum of the adjustments A of the camps remembered at a cell, w a memory's weight, q a remembered camp's quality and t\_c its year; t is the current year.
 
 #### 7.4 Camp and territory placement
 
-> **Material.** [Camp and territory placement](../wiki/mechanisms/camp-and-territory-placement.md).
+The placement represents a household's yearly choice of where to camp and of the area its herds range over during the occupation (3.2). The main camp is drawn from the household's personal suitability surface (7.3), each cell with a chance proportional to its value cubed (Eq. S11): better cells are much likelier to be chosen, but not certain to be. Camps are kept within the placement area and at least 20 cells from the edge of the grid, so that their surroundings fit inside it. A selected camp is rejected, and drawn again, if its surroundings within 20 cells are either:
+
+1. crowded: 25% or more of their cells already lie in territories other households set this year;
+2. too poor: the total suitability does not cover the household's needs, at 35 suitability units per person.
+
+If no draw passes both tests in 100 tries, the household takes the least crowded candidate, preferring those that passed the second test. Its territory is the square around the main camp, reaching 20 cells to each side (41 × 41 cells) where the mean shared suitability within 20 cells is 5 or more, 25 cells where it is between 3.5 and 5, and 30 cells below 3.5, so that the household ranges more widely where resources are thin (3.2). Nine family camps are then drawn one after another from the territory, each cell with a chance proportional to the cube of its current shared suitability plus the household's home-range and memory bonuses and a bonus for lying in the territory (Eq. S12). A cell already chosen that year is lowered for the later draws. Each camp then degrades its surroundings (7.5). The exponent 3 was set by face validation in preliminary runs; the other values are assumed.
+
+$$p_{\text{main}}(x,y) = \frac{P(x,y)^3}{\sum_{\text{placement area}} P^3} \qquad \text{(Eq. S11)}$$
+
+$$p_{\text{family}}(x,y) = \frac{\max\!\big(0,\ S(x,y) + B(x,y) + M(x,y) + 2.5\big)^3}{\sum_{\text{territory}} \max(0,\ S + B + M + 2.5)^3} \qquad \text{(Eq. S12)}$$
+
+where p is a cell's chance of being chosen, P the personal suitability surface (Eq. S7), S the shared suitability (Eq. S3), and B and M the home-range bonus and the memory term (Eqs. S8, S9).
 
 #### 7.5 Within-year degradation
 
-> **Material.** [Within-year degradation](../wiki/mechanisms/within-year-degradation.md).
+Within-year degradation represents the depletion of a camp's surroundings caused by the presence of its occupants during the year (3.2). Each camp lowers the shared suitability in a square window around it, most beside the camp and less with distance from it, while the camp cell itself loses a fixed amount (Eq. S13). To ensure every cell keeps a small value, suitability never drops below 0.0001. A main camp causes more degradation than a family camp, at its own cell (C = 0.9 against 0.5) and around it (I = 0.5 against 0.3), and over a larger area: its whole territory, the area its herds range over (7.4), against 11 cells around a family camp. The difference reflects that a household affects more ground than a single nuclear family; the values themselves are assumed, set in preliminary runs.
+
+Each family camp degrades its surroundings as soon as it is drawn, so the household's later family camps face that loss. The main camp degrades its surroundings after all nine, as it stands for the activity of the main camp, central to the household's families. The lowered surface is read for the rest of the year by later camp draws and territory sizes (7.4), by the quality of each camp in memory (7.3) and by Q in the economy phase (7.7, 7.8). It lasts until the next environment update rebuilds the shared suitability (7.1); the multi-year effect of occupation runs through the occupation history (7.2).
+
+$$S'(x,y) = \begin{cases} \max\!\big(S(x,y) - C,\ 0.0001\big) & \text{at the camp cell} \\ \max\!\Big(S(x,y) - \dfrac{I}{\delta(x,y) + 0.001},\ 0.0001\Big) & \text{if } |\Delta x|, |\Delta y| \le r \\ S(x,y) & \text{otherwise} \end{cases}, \qquad \delta(x,y) = \frac{|\Delta x| + |\Delta y|}{2} \qquad \text{(Eq. S13)}$$
+
+where S and S′ are the shared suitability (Eq. S3) before and after the camp's degradation, Δx and Δy a cell's offsets from the camp in cells, δ half the Manhattan distance from the camp, r the window's half-width, I the degradation intensity around the camp and C the loss at the camp cell.
 
 #### 7.6 Herd dynamics
 
-> **Material.** [Herd dynamics](../wiki/mechanisms/herd-dynamics.md). Herd values to validate against Dahl & Hjort (1976).
+Herd dynamics represents the yearly growth or decline of a household's livestock in accordance with its territory's pasture (3.2). The herd grazes the year's pasture, lowered where past occupation has exhausted resources (7.2), to no less than a tenth of it (grazable pasture; Eq. S14). The territory, the area the herds range over (7.4), sets the herd's carrying capacity, the number of goats its grazable pasture can sustain. Capacity is 1.125 goats per cell at medium pasture (5), adapted from Rosen and Finkelstein (1992) (4.1), and scales with the territory's size and mean grazable pasture (Eq. S15).
+
+$$G(x,y) = V(x,y)\,\max\!\Big(0.1,\ 1.1 - \frac{1}{E(x,y)}\Big) \qquad \text{(Eq. S14)}$$
+
+where V is the year's pasture (Table S11), E resource exhaustion (Eq. S6) and G grazable pasture; where E = 0, G = 0.1 V.
+
+$$K = 1.125\, n\, \frac{\bar{G}}{5} \qquad \text{(Eq. S15)}$$
+
+where K is carrying capacity in goats, n the number of cells in the territory and Ḡ their mean grazable pasture.
+
+The herd grows when its territory's carrying capacity is larger than the herd by more than a tenth, declines when it falls more than a tenth short, and holds steady in between (Eq. S16). Growth rises with the margin of carrying capacity over the herd, until carrying capacity is twice the herd, and is at most 20% a year. Herds below 500 grow faster, as they are easier to manage, while growth slows as the herd grows and stops at 1,500, as very large herds are unwieldy. Growth never takes the herd beyond 1.2 times its territory's carrying capacity. Decline steepens with the shortfall, typically 10–30% a year and at most 30%, and is gentler for herds under 100. Heavily used ground slows growth and speeds decline, each by up to half, as the territory's resources are exhausted (7.2). A random factor varies each year's rate (Table S9). All values are assumed.
+
+$$H' = \begin{cases} \big\lfloor H + \max\!\big(0,\ \min(gH,\ 1.2K - H)\big) \big\rfloor & \text{if } K/H > 1.1 \\ \lfloor H\,(1 - d) \rfloor & \text{if } K/H < 0.9 \\ H & \text{otherwise} \end{cases} \qquad \text{(Eq. S16)}$$
+
+where H and H′ are the herd in goats before and after the update, and g and d the year's rates of growth and decline.
 
 #### 7.7 Household economy
 
-> **Material.** [Household economy](../wiki/mechanisms/household-economy.md). The 1:75 herder ratio to confirm (perhaps Günther et al. 2021).
+The household economy phase represents how a household turns its herd into surplus, the stored wealth it lives on and invests (3.2). A household needs a set number of goats per person, about half that of a purely pastoral economy (Dahl and Hjort, 1976; Rosen and Finkelstein, 1992), as it also has other economic occupations (such as copper trade) (3.2). Cultivable land in its territory lowers this need (3.2). The household keeps a working herd, a herd larger than its need, as a buffer against bad years, as pastoral households keep reserve herds beyond their subsistence herd (compare Dahl and Hjort, 1976). The working herd is larger still when the herd exceeds its territory's carrying capacity (7.6).
 
-#### 7.8 Enclosure construction
+The herd yields surplus in two ways each year (Eq. S17). Most of the herd beyond the working herd is culled, each animal yielding surplus, and the culled animals are deducted from the herd. The herd left after culling yields surplus in secondary products such as milk and wool. Stored surplus loses part of its value each year, and the household consumes surplus in proportion to its manpower, and more when its surplus is abundant. Surplus never falls below zero and is capped in proportion to the household's manpower (3.2). Setting the main camp costs a small amount of surplus each year.
 
-> **Material.** [Enclosure construction](../wiki/mechanisms/enclosure-construction.md).
+$$X = 0.8\,\max(0,\ H - W), \qquad Y = 0.35\,X + 0.15\,(H - X) \qquad \text{(Eq. S17)}$$
+
+where H is the herd after its update (Eq. S16), W the working herd, X the number of animals culled and Y the year's surplus from culling and products, in surplus units.
+
+Later in the economy phase (3.1), a household with ample surplus and a small herd spends part of its surplus on livestock, rebuilding its herd as the mirror image of a crisis sale (7.9). Its manpower changes at random each year: gains and losses are equally likely, with an extra chance of gain when its surplus is abundant. The population thus stays more or less stable and grows slightly in good times (3.2; Table S9). During the enclosed compound decision loop and the crisis test, to check that a household has sufficient manpower for its needs, part of the manpower is set aside for the yearly migration and for herding, the herders in proportion to the herd, and it rejoins the household afterwards (7.8, 7.9). Finally, stored surplus decays again, faster the larger the holding. The values are in Table S13; unless cited, they are assumed.
+
+#### 7.8 Enclosed compound building and reuse
+
+Building or reusing an enclosed compound represents a household's investment of its surplus in communal infrastructure (2.1, 3.2). The decision rests on the household's prosperity index, which joins its surplus per person with the environmental quality around its camp, Q, so a household must be both wealthy and in an attractive area (Eq. S18). Q is the mean shared suitability within 20 cells of the camp divided by 10. From Year 4 (3.2), a household whose prosperity index exceeds a threshold is eligible to reuse or build an enclosed compound.
+
+$$\text{Prosperity} = \frac{\text{Surplus}}{2\,M}\, Q \qquad \text{(Eq. S18)}$$
+
+where M is the household's full manpower, including the manpower set aside (7.7), and Q the environmental quality around its camp.
+
+An eligible household first looks for an enclosed compound to reuse, since reuse costs far less than building a new one. It can do so only if it has enough free manpower (7.7) and enough surplus not to be driven into crisis (7.9). The search covers the area within 20 cells of its camp and skips any enclosed compound another household occupies this year. It begins with the household's own enclosed compounds, those it has used within the last few decades, which appeal to it most, as it has a connection to them. It then extends to enclosed compounds other households have used within a shorter span, which are a lesser choice. An enclosed compound used more recently, or with more pasture and cultivable land near it, is more likely to be chosen: the household picks one at random, weighted in this way. Reuse costs manpower and surplus, and most of the manpower returns to the household afterwards.
+
+A household that finds nothing to reuse may build a new enclosed compound instead. Building is a larger investment: it requires a higher prosperity index and more free manpower and surplus than reuse, and it costs more. The household chooses the site within its territory. It prefers its own earlier enclosed compounds, of any age. It may also build on an enclosed compound of another household left unused for some time, as reuse after so long requires more resources. If these are poor sites, or by chance, it also considers new cells whose suitability, pasture and cultivable land are clearly better than those around its camp. As in reuse, it picks one site at random, the better sites being more likely. If it finds no site at all, it builds the enclosed compound at its camp, on the assumption that without a clearly better place there is no reason to move. A new enclosed compound adds more to the year's occupation layer than a reuse, the more so the more prosperous the household (Table S4), so it weighs heavily in the occupation history (7.2). The values are in Table S13; they are assumed or set by face validation in preliminary runs.
 
 #### 7.9 Crisis and replacement
 
-> **Material.** [Crisis and replacement](../wiki/mechanisms/crisis-and-replacement.md).
+Crisis and replacement represent how a household weathers, or fails to weather, a run of poor years (3.2). A household enters a crisis if, after the enclosed compound decision, its surplus falls below a floor of 10 units. To refill its reserve, it can sell animals at 0.3 surplus units each. This price is below the 0.35 of orderly culling (7.7), as it stands for a sale under pressure (3.2). The household keeps a reserve herd of 18 animals per free person (7.7), but no more than 100, as 100 goats is a herd big enough for a household to work with in future years. It fails if, after the sale, its surplus is still zero or less, its herd is under 15 animals, or its free manpower is zero or less, so that it lacks the people for its chores. It then leaves the grid at once.
+
+Its surplus and herd are kept for a successor, created at the next environment update (3.1), which stands for the failed household's remnants seeding a new one (3.2). The successor inherits the surplus and herd and adds a fresh herd, drawn as in Eq. S1 but around 90 goats per nuclear family. Its manpower follows from its herd as for a new household (Eq. S2). It places its camps that year like any other household, so the number of households stays constant (2.1). The values are assumed.
 
 #### 7.10 Site classification
 
-> **Material.** [Site classification](../wiki/mechanisms/site-classification.md).
+Site classification translates the simulated occupation into a record of sites comparable with the archaeological record (4.2, 4.11). It runs in two steps at the end of a run. First, each cell's yearly occupation layers are summed over the 75 years, and a cell counts as a site once its sum reaches 0.6. Each year a main camp adds 0.5 to its cell and a family camp 0.25 (Table S4). A single visit falls below the threshold, as it is almost unidentifiable in the record; only a few repeated visits make a site. Above the threshold, a cell counts as a site however briefly or intensively it was used, as a site is recorded by the presence of stone-built structures. Second, every cell where an enclosed compound was built or reused becomes an enclosed compound site, whatever its sum. The two patterns are then measured on these sites as on the observed ones (1.2). The threshold was set by face validation in preliminary runs.
 
 #### 7.11 Parameters
 
-> **To write.** One table: name, value, units, submodel, source or justification.
->
-> **Material.** [Parameters](../wiki/model/parameters.md), including the calibrated weights (trial 197 of `opt_fixed_strict_2026_10`).
+Table S12 gives the calibrated weights of the suitability surface (7.1), and Table S13 every fixed parameter, by submodel. Each weight was calibrated as an integer importance score from 0 to 7, with its normalised value entering the model (7.1). Unless a source is given, a value is assumed or set by face validation in preliminary runs (3.2).
+
+**Table S12.** The calibrated weights of the suitability surface (7.1).
+
+| Layer | Weight, integer (normalised) |
+|---|---|
+| Tell el-Qudeirat–Faynan corridor | 6 (0.30) |
+| Permanent water | 1 (0.05) |
+| Mean annual rainfall | 4 (0.20) |
+| Slope | 0 (0) |
+| Current-year rainfall | 0 (0) |
+| Reuse potential | 7 (0.35) |
+| Resource exhaustion | 2 (0.10) |
+
+**Table S13.** The fixed parameters, by submodel.
+
+| Parameter | Value | Source | Section |
+|---|---|---|---|
+| Number of households | 9 | Rosen and Finkelstein, 1992, with adaptations | 4.1, 5 |
+| Herd of a new household | ten draws of ⌊N(105, 15²)⌋ goats, one per nuclear family | Rosen and Finkelstein, 1992, with adaptations | 5 (Eq. S1) |
+| Manpower of a new household | max(35, ⌊herd / 20⌋) people | Assumed | 5 (Eq. S2) |
+| Run length | 75 years | Low chronology (2.3) | 2.3 |
+| Occupation history: yearly decay | halved each year | Assumed | 7.2 (Eq. S4) |
+| Occupation history: heavily used cells | × 1.5 where the year's occupation reached 2 | Assumed | 7.2 (Eq. S4) |
+| Reuse potential | 5 × occupation history | Face validation | 7.2 (Eq. S5) |
+| Resource exhaustion | smoothed over 20 cells; falls to 0 at a smoothed history of 2 | Face validation (the limit of 2) | 7.2 (Eq. S6) |
+| Memory kept | always up to 15 years; older ones forgotten at random | Assumed | 7.3 |
+| Home-range centre | moves a tenth of the way to last year's camp each year | Assumed | 7.3 |
+| Home-range bonus | 5, falling with distance from the centre (σ = 50 cells) | Assumed | 7.3 (Eq. S8) |
+| Camp memory | good above a quality of 5; weight 0.5, fading with the square root of age | Assumed | 7.3 (Eq. S9) |
+| Bonus around last year's territory | 2.5 / (distance + 1), within 20 cells | Assumed | 7.3 (Eq. S10) |
+| Camp draw exponent | 3 | Face validation | 7.4 (Eq. S11) |
+| Crowded area | 25% or more of the 20 cells around a candidate in other territories | Assumed | 7.4 |
+| Too poor an area | total suitability within 20 cells below 35 units per person, plus 1 per other main camp within 20 cells | Assumed | 7.4 |
+| Territory radius | 20, 25 or 30 cells, at a mean suitability of 5 or more, 3.5–5, or below 3.5 | Assumed | 7.4 |
+| Family camps | 9 per household, with a bonus of 2.5 inside the territory | Assumed | 7.4 (Eq. S12) |
+| Degradation, main camp | over the territory; intensity 0.5; camp cell 0.9 | Assumed | 7.5 (Eq. S13) |
+| Degradation, family camp | within 11 cells; intensity 0.3; camp cell 0.5 | Assumed | 7.5 (Eq. S13) |
+| Suitability floor | 0.0001 | Assumed | 7.5 (Eq. S13) |
+| Grazable pasture | at least a tenth of the year's pasture | Assumed | 7.6 (Eq. S14) |
+| Carrying capacity | 1.125 goats per cell at medium pasture (5) | Rosen and Finkelstein, 1992, with adaptations | 7.6 (Eq. S15) |
+| Herd growth and decline | growth above 1.1 × the herd, decline below 0.9 × the herd | Assumed | 7.6 (Eq. S16) |
+| Herd growth rate | at most 20% a year; faster below 500 goats; stops at 1,500; random factor 0.7–1.3; never above 1.2 × carrying capacity | Assumed | 7.6 |
+| Herd decline rate | at most 30% a year, typically 10–30%; gentler below 100 goats; random factor 0.8–1.2 | Assumed | 7.6 |
+| Livestock needed per person | 18 goats, about half the 37 of a purely pastoral economy | Dahl and Hjort, 1976; Rosen and Finkelstein, 1992 | 7.7 |
+| Lowering of the need by cultivable land | 4% per unit of the territory's mean cultivable land (0–10), at most 40% | Up to 40%: compare Rosen and Finkelstein, 1992; Günther et al., 2021 | 7.7 |
+| Working herd | 1.5 × the herd needed, raised by 0.3 × the share of the herd above carrying capacity | Assumed (compare Dahl and Hjort, 1976) | 7.7 |
+| Culling | 80% of the herd beyond the working herd, at 0.35 surplus units per animal | Assumed | 7.7 (Eq. S17) |
+| Secondary products | 0.15 surplus units per animal left after culling | Assumed | 7.7 (Eq. S17) |
+| Loss of stored surplus | 30% a year | Assumed | 7.7 |
+| Consumption | 1.2 surplus units per person a year, plus 5% of the available surplus above 100 | Assumed | 7.7 |
+| Cap on surplus | 200 surplus units + 2.5 per person | Assumed | 7.7 |
+| Cost of the main camp | 1 surplus unit a year | Assumed | 7.7 |
+| Livestock purchase | when surplus exceeds 80 and the herd is under 600: a fifth of the surplus, at most 40 units, at 0.3 units per animal | Assumed | 7.7 |
+| Manpower change | +1–5 people with probability 0.3; −1–5 with probability 0.3, keeping at least 1; +1 with probability 0.3 when surplus exceeds 100 | Assumed | 7.7 |
+| Manpower set aside | 10 people for the yearly migration; 1 herder per 75 animals | Assumed | 7.7 |
+| End-of-year decay | above 100: 5% + 0.1% per unit above 100, at most 25%; at or below 100: 1% | Assumed | 7.7 |
+| Eligibility for enclosed compounds | prosperity index above 0.6, from Year 4 | Face validation | 7.8 (Eq. S18) |
+| Reuse: requirements and cost | free manpower at least 15 and surplus at least 10; costs 10 manpower and 6 surplus units | Assumed | 7.8 |
+| Reuse: candidates | within 20 cells of the camp; own used within 35 years; others' within 25 years, weighted 0.8 | Assumed | 7.8 |
+| Building: requirements and cost | prosperity index above 0.8, free manpower at least 30 and surplus at least 30; costs 20 manpower and 25 surplus units | Assumed | 7.8 |
+| Manpower returning | 90% of the manpower committed | Assumed | 7.8 |
+| Building: candidate sites | own earlier enclosed compounds, favoured 1.5×; others' last used more than 15 years ago; new cells without an enclosed compound in the last 25 years, scoring more than 1 above the mean suitability within 20 cells of the camp | Assumed | 7.8 |
+| Chance of considering new cells | 0.3 when strong candidates exist; 0.6 before any enclosed compound exists | Face validation | 7.8 |
+| Occupation added | main camp 0.5; family camp 0.25; reuse 1; new enclosed compound 1 + 2 × prosperity index | Assumed | 7.8, 7.10 (Table S4) |
+| Crisis floor | surplus below 10 | Assumed | 7.9 |
+| Sale under pressure | 0.3 surplus units per animal | Assumed | 7.9 |
+| Reserve herd | 18 animals per free person, at most 100 | Assumed | 7.9 |
+| Failure | surplus 0 or less, herd under 15, or free manpower 0 or less | Assumed | 7.9 |
+| Successor's fresh herd | ten draws of ⌊N(90, 15²)⌋ goats, one per nuclear family | Assumed | 7.9 |
+| Site threshold | summed occupation of 0.6 | Face validation | 7.10 |
 
 ## Calibration, simulation experiments, and model analysis
 
