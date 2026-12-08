@@ -55,7 +55,7 @@ The model contains three types of entities: Households, Environment (represented
   - Proximity to permanent water (permanent): walking-time cost-distance to springs and wells.
   - Mean annual rainfall (permanent): the long-term mean, interpolated from IMS station records.
   - Slope (permanent): from the ALOS PALSAR DEM; cells too steep for camping (slope suitability below 1) are set to zero in the composite.
-  - Current-year rainfall (annual): the rainfall of one observed year at a time, interpolated in the same way; the years come in a random order, each used once per run.
+  - Current-year rainfall (annual): the rainfall of one year at a time, interpolated in the same way. The 75 years of the yearly stack come in a random order, each used once per run; some observed years are included in the stack more than once (6; Table S11).
   - Resource exhaustion (dynamic): the degradation that past occupation has accumulated around each cell, recent occupation weighing more.
   - Reuse potential (dynamic): the accumulated occupation of each cell, which draws households back to used locations, above all to enclosed compounds.
 
@@ -90,7 +90,7 @@ The state variables in the model are split for convenience of presentation by en
 | Variable (code) | Type and units | Static or dynamic | Meaning |
 |---|---|---|---|
 | Year (`year`) | integer; years | dynamic | the current year, counted from 0; a run lasts 75 years |
-| Rainfall order (`inds`) | list of integers; indices of the rainfall years | static within a run | the order of the observed rainfall years, shuffled once per run so that each is used once |
+| Rainfall order (`inds`) | list of integers; indices of the rainfall years | static within a run | the order of the 75 rainfall years of the yearly stack, shuffled once per run so that each is used once; some observed years are included in the stack more than once (6) |
 | Suitability weights (`weights`) | seven real numbers summing to 1; dimensionless | static | the weights of the seven layers in the composite, and the only parameters fitted in the calibration |
 | Territories this year (`territories`) | list of sets of grid cells, each (x, y) integers | dynamic, reset each year | the territories already set this year, which later households avoid overlapping |
 | Enclosed compound events (`enclosures`) | list of (cell, (x, y) integers; year, integer; household) | dynamic | every build and reuse so far; this list is the state of the enclosed compounds |
@@ -110,7 +110,7 @@ The state variables in the model are split for convenience of presentation by en
 | Shared suitability (`suitability_raster`) | real number, 0–10, higher only where reuse potential is high | yearly, and lowered within the year around each camp | the weighted sum of the seven layers, set to 0 on slopes too steep for camping and outside the Negev Highlands outline |
 | Occupation history (`return_raster`) | real number, 0 upwards | yearly | halved each year, with last year's occupation added (cells at 2 or more weighted × 1.5) |
 | Occupation this year (`target_raster`) | real number, 0 upwards | within the year, reset each year | +0.5 per main camp, +0.25 per family camp, +1 per enclosed compound reuse, +(1 + 2 × prosperity index) per new enclosed compound |
-| Pasture (`veg_ras`) and grazable pasture (`veg_map`) | real number, 0 upwards | yearly | the year's pasture, and the same reduced where resources are exhausted |
+| Pasture (`veg_ras`) and grazable pasture (`veg_map`) | real number, 0–10 | yearly | the year's pasture, and the same reduced where resources are exhausted |
 | Cultivable land (`ag_ras`) | real number, 0–10 | yearly | the year's cultivable land |
 | Negev Highlands outline (`ext_raster`) | integer, 0 or 1 | static | suitability is 0 outside it |
 | Placement area (`place_raster`) | integer, 0 or 1 | static | where camps may be placed; the band between it and the outline is the buffer |
@@ -131,7 +131,7 @@ The modelled area follows the natural topographic limits of the Negev Highlands,
 
 Time advances in annual steps; each step is one episode of occupation in the Negev Highlands, in which every household sets a main camp and its family camps. The model does not specify where a move begins (the Arabah, the previous camp or elsewhere). One move a year simplifies an unknown and diverse rhythm of movement. Annual steps are fine enough to simulate the decisions hypothesized to generate the record, and a finer resolution would add uncertainty and computational cost without need (KISS; Romanowska et al., 2021). The order of the processes within a year is given in section 3.
 
-A run lasts 75 steps (Years 0–74), and each step uses one of the observed rainfall years, drawn in a random order so that each is used once (2.2). Seventy-five years is the minimum duration attributed to the Iron Age IIA activity under the low chronology (Boaretto et al., 2010; Finkelstein and Piasetzky, 2011), although radiocarbon dates suggest it persisted considerably longer (Bruins and van der Plicht, 2007; Mamalya and Erickson-Gini, 2019). The minimal span is a deliberate choice: if the palimpsest can emerge within the shortest span the record allows, a longer duration is expected to reinforce it.
+A run lasts 75 steps (Years 0–74), and each step uses one of the 75 rainfall years of the yearly stack, drawn in a random order so that each is used once (2.2); some observed years are included in the stack more than once (6). Seventy-five years is the minimum duration attributed to the Iron Age IIA activity under the low chronology (Boaretto et al., 2010; Finkelstein and Piasetzky, 2011), although radiocarbon dates suggest it persisted considerably longer (Bruins and van der Plicht, 2007; Mamalya and Erickson-Gini, 2019). The minimal span is a deliberate choice: if the palimpsest can emerge within the shortest span the record allows, a longer duration is expected to reinforce it.
 
 ### 3. Process overview and scheduling
 
@@ -275,7 +275,7 @@ Random draws are used to introduce variation, between households or from year to
 
 | Process | What is drawn | Why |
 |---|---|---|
-| Rainfall years (3.2) | The order of the observed rainfall years, once per run; each year is used once | Interannual variation in rainfall (3.2) |
+| Rainfall years (3.2) | The order of the 75 rainfall years of the yearly stack, once per run; each is used once (6) | Interannual variation in rainfall (3.2) |
 | Household order (3.3) | The order of the households, anew for each pass and every year | To ensure no household gains from its place in the order (3.3) |
 | Herds of new households (5, 7.9) | Each initial household's herd, as the sum of one draw per nuclear family | To introduce variability to the households' herd dynamics |
 | Camp memory (7.3) | Whether each camp older than 15 years is forgotten, more likely the older it is | Imperfect memory of past camps, without representing how forgetting works |
@@ -301,7 +301,7 @@ To check the households' dynamics, each household's manpower, herd, surplus, pro
 
 <!-- Agreed 2026-12-06 in the Claude doc "ODD Element 5: Initialisation". -->
 
-Each run is initialised from a single seed, from which all its random number generators are derived (4.9). The sensitivity analysis also varies the number of households. The model is spatially explicit, built from actual data from the Negev Highlands: four permanent layers and two masks (Table S10). These layers are separated from the annual layers, which are input data (6), and from the dynamic layers, computed during the run (7.2), only for technical reasons. The order of the observed rainfall years is drawn at the start of the run, and Year 0 uses the first of them (4.9). The run starts from an unoccupied landscape.
+Each run is initialised from a single seed, from which all its random number generators are derived (4.9). The sensitivity analysis also varies the number of households. The model is spatially explicit, built from actual data from the Negev Highlands: four permanent layers and two masks (Table S10). These layers are separated from the annual layers, which are input data (6), and from the dynamic layers, computed during the run (7.2), only for technical reasons. The order of the rainfall years of the yearly stack (6) is drawn at the start of the run, and Year 0 uses the first of them (4.9). The run starts from an unoccupied landscape.
 
 **Table S10.** The permanent layers and masks that create the model world. The layers were rescaled to the 0–10 suitability scale by fuzzy membership functions in ArcGIS Pro (Fusco and de Runz, 2020).
 
