@@ -581,9 +581,25 @@ The ten leading distinct weight sets were re-run 30 times each on fresh seeds, a
 
 ### 9. Sensitivity analysis
 
-> **To write** (S7 pp. 2–3). Which parameters were varied, how, and what the outputs showed about the model's sensitivity.
->
-> **Material.** Null baseline, run length, site threshold, number of households, territory; `scripts/sensitivity.py` (`aefbae5`), `Code/sensitivity_model.py` and its two switches.
+<!-- Agreed 2026-12-09 in the Claude doc "ODD: Sensitivity analysis". -->
+
+#### 9.1 Design
+
+The sensitivity analysis asks how far the calibrated result depends on choices fixed before the calibration (Romanowska et al., 2021). Four fixed choices were tested (run length, number of households, territory, site threshold), which are basic characteristics of the system that were fixed for simplicity. Additionally, a null baseline of equal weights was tested. The analysis is local, one factor at a time: each test changes one setting of the calibrated model and keeps the rest. Every test also re-runs the calibrated model on the same seeds, so each test stands on its own. Each changed setting is compared with the calibrated model run by run, on the same seed, and counts as changing the result when the difference is larger than chance alone would produce (95% confidence interval). The outputs examined are the same as in the calibration.
+
+#### 9.2 The tests
+
+Table S15 lists the five tests, the values tested and the runs. The run-length test runs 150 years; after year 75 the 75 years of the yearly stack (6) are used again, in a new random order. In the fixed-territory test each household keeps its Year 0 main camp and territory for the whole run, and still places its family camps inside the territory each year.
+
+**Table S15.** The sensitivity tests. Each arm has 30 runs on the same seeds (9.1).
+
+| Test | Setting changed | Values tested (calibrated value first) |
+|---|---|---|
+| Null baseline | Suitability weights (7.11) | Trial 197's weights; equal weights, 1/7 each |
+| Run length | Years (2.3) | 75; 150, scored every 10 years |
+| Number of households | Households (5) | 9; 5, 15, 20 |
+| Territory | Territory (7.4) | Flexible; fixed from Year 0 |
+| Site threshold | Threshold (7.10) | 0.6; 0.1 to 1.0 in steps of 0.1 (no new runs) |
 
 ### Simulation experiments for model analysis
 
