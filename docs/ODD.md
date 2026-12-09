@@ -531,11 +531,53 @@ Table S12 gives the calibrated weights of the suitability surface (7.1), and Tab
 
 > Not part of the ODD itself; organised after Grimm et al. (2020), supplement S7.
 
-### Calibration and model output verification
+### 8. Calibration and model output verification
 
-> **To write** (S7 pp. 1–2). Which parameters were calibrated, why and how: full or submodel, together or separately; the ranges and the sampling method; initial conditions and run settings; the patterns matched; the fitting criteria and strategy; technical details such as replicates and software.
->
-> **Material.** [Calibration objective](../wiki/mechanisms/calibration-objective.md), [experiments](../wiki/model/experiments.md), [parameters › Calibrated weights](../wiki/model/parameters.md#calibrated-weights). Optuna TPE (`constant_liar`), Median pruner (10 startup trials, 5 warm-up steps), 10 runs per trial, seeds trial × 100 + i, stopping rule, 30-run re-runs of the 10 leading distinct sets; `scripts/calibrate.py`, `scripts/analyse_calibration.py`.
+<!-- Agreed 2026-12-09 in the Claude doc "ODD: Calibration". -->
+
+#### 8.1 Calibrated parameters
+
+Calibration focused on the weights of the seven suitability variables, whose balance stands for the households' priorities (1.1, 4.1). The weights set how strongly each variable, permanent, yearly or dynamic (7.1), affects the households' yearly locational decision, leading to the accumulation of human activity in certain cells, which become sites once it is high enough (7.10). Other parameters are fixed from sources, assumption or face validation (Table S13), and some of them were varied in the sensitivity analysis (9). All seven weights were calibrated together, each trial drawing all seven.
+
+#### 8.2 Fit criterion
+
+Each run is scored by one mean measure of the two errors in 1.2 (Eq. S19).
+
+1. spatial error: 1 − IoU of the observed and simulated ellipses;
+2. ratio error: the absolute difference between the observed and simulated ratios of enclosed compounds to other sites.
+
+$$E = \frac{1}{2}\left[\left(1 - \frac{\lvert A_o \cap A_s \rvert}{\lvert A_o \cup A_s \rvert}\right) + \lvert r_o - r_s \rvert\right] \qquad \text{(Eq. S19)}$$
+
+where E is the error of a run, Aₒ and Aₛ the observed and simulated standard deviational ellipses (1.2), |·| an area, and rₒ and rₛ the observed and simulated ratios of enclosed compound sites to other sites.
+
+The tests compare regional patterns, as there is no aspiration to predict exact site locations, but to simulate similar regional patterns. Both errors range from 0 to 1 (0 - a perfect match), hence the calibration minimises their mean. The two errors are weighted equally, as complementary tests. It is assumed that many weight sets may match one pattern, but far fewer will match both (1.2). To address the model's stochastic nature, a weight set's score is the mean error of ten runs with different seeds, so that a good score reflects consistent performance rather than one fortunate run.
+
+#### 8.3 Search and run settings
+
+Exploratory manual runs came before the formal calibration, to check that the model behaved sensibly. Each weight is an integer from 0 to 7, eight ordinal levels of importance, normalised to sum to 1 (7.1). The integers keep the search space finite and give each weight an ordinal reading. The search used the Tree-structured Parzen Estimator (TPE; Akiba et al., 2019; Watanabe, 2023), which learns from the trials already run and concentrates the search where good scores were found. The search began from the four distinct weight sets that led an earlier calibration of an older version of the model. A pruner stops a trial early when its running mean falls behind the median of completed trials at the same run, to save computing time. No trial is stopped before its sixth run, and none before ten trials have finished.
+
+All runs used the model as described: nine households, 75 years, the inputs of 5 and 6, and every other parameter at its value in Table S13. Each run's seed is set by its trial and run number, so every run can be reproduced and the runs of a trial are independent. The budget was 200 trials, set in advance, with a stopping rule: extend by 100 trials if the best score improved over the last 50 completed trials by more than the standard error of a ten-run mean, as a smaller gain cannot be told apart from chance. Table S14 lists the settings.
+
+**Table S14.** Settings of the calibration.
+
+| Setting | Value |
+|---|---|
+| Calibrated parameters | The seven weights of the suitability surface (8.1) |
+| Values tested | Integers 0–7 per weight, normalised to sum to 1 (7.1). |
+| Sampler | Tree-structured Parzen Estimator (Watanabe, 2023) in Optuna 5.0.0 (Akiba et al., 2019), with constant liar |
+| Starting points | The four distinct weight sets that led an earlier calibration of an older version of the model |
+| Pruner | Median pruner |
+| Runs per trial | 10 |
+| Seeds | Trial number × 100 + run number (0–9) |
+| Trials | 200, plus the 15 still running when the 200th finished: 215 in all, 178 complete and 37 pruned |
+| Stopping rule | Extend by 100 trials if the best score improved by more than 0.007 over the last 50 completed trials |
+| Fixed settings | Nine households; 75 years; inputs as in 5 and 6; all other parameters as in Table S13; observed record of 463 sites, 32 of them enclosed compounds (1.2) |
+| Software | Python 3.12.14, Mesa 3.5.1, Optuna 5.0.0, NumPy 2.5.3, GeoPandas 1.2.0; `scripts/calibrate.py` at commit 87dd382 |
+| Hardware and time | 16 processes on one PC (Intel Core i7-13700K, 24 logical CPUs); about 6 h 45 min |
+
+#### 8.4 Choosing the calibrated set and verifying its output
+
+The ten leading distinct weight sets were re-run 30 times each on fresh seeds, and the set with the lowest 30-run mean was chosen (7.11, Table S12), so that the choice does not rest on 'lucky' seeds. To verify its output, the calibrated set was run 30 times on new seeds, which played no part in its choice, and these runs were scored against the two patterns as in 8.2.
 
 ### Model output corroboration
 
