@@ -37,7 +37,7 @@ The pattern is measured with a standard deviational ellipse, centred on the mean
 | 1. Regional distribution of all sites | Standard deviational ellipse at 2 SD: mean centre 168,385 E, 515,557 N (ITM); semi-axes 33.3 and 15.2 km (2.2:1); area 1,589 km²; long axis 55.7° anticlockwise from east | Overlap of the observed and simulated ellipses, as intersection over union (IoU) |
 | 2. Site-type ratio | 32 enclosed compounds to 431 other sites: a ratio of 0.074 (1:13.5); 6.91% of all sites | Absolute difference between the observed and simulated ratios of enclosed compounds to other sites |
 
-Matching both patterns at once reduces equifinality, since many parameter sets may reproduce one of them but far fewer reproduce both (Grimm et al., 2005; Gallagher et al., 2021). The simulated record is measured in the same way, from the sites that the households' accumulated occupation leaves on the grid (4.11 Observation; 7.10 Site classification). The calibration combines the two tests into one error, described in the section on calibration after the ODD.
+Matching both patterns at once reduces equifinality, since many parameter sets may reproduce one of them but far fewer reproduce both (Grimm et al., 2005; Gallagher et al., 2021). The simulated record is measured in the same way, from the sites that the households' accumulated occupation leaves on the grid (4.11 Observation; 7.10 Site classification). The calibration combines the two tests into one error (8.2).
 
 The observed and simulated records are not symmetrical. The observed record is an accumulation of seasonal activity across the period, filtered further by differential preservation, variable survey coverage and post-depositional processes; the simulated record holds every household position and enclosed compound over the run. The model is therefore judged realistic enough not when it matches the observed patterns exactly, but when the remaining differences could plausibly be attributed to this asymmetry.
 
@@ -579,13 +579,7 @@ All runs used the model as described: nine households, 75 years, the inputs of 5
 
 The ten leading distinct weight sets were re-run 30 times each on fresh seeds, and the set with the lowest 30-run mean was chosen (7.11, Table S12), so that the choice does not rest on 'lucky' seeds. To verify its output, the calibrated set was run 30 times on new seeds, which played no part in its choice, and these runs were scored against the two patterns as in 8.2.
 
-### Model output corroboration
-
-> **To write** (S7 p. 2). Comparison of model output with data or patterns not used in calibration.
->
-> **Material.** To decide which outputs serve here.
-
-### Sensitivity analysis
+### 9. Sensitivity analysis
 
 > **To write** (S7 pp. 2–3). Which parameters were varied, how, and what the outputs showed about the model's sensitivity.
 >
@@ -602,3 +596,7 @@ The ten leading distinct weight sets were re-run 30 times each on fresh seeds, a
 ## References
 
 > Grimm et al. 2006; Grimm et al. 2020; Lake 2014; the sources cited in the sections above.
+
+Akiba, T., Sano, S., Yanase, T., Ohta, T., & Koyama, M. (2019). Optuna: A Next-generation Hyperparameter Optimization Framework. *Proceedings of the 25th ACM SIGKDD International Conference on Knowledge Discovery and Data Mining*.
+
+Watanabe, S. (2023). *Tree-Structured Parzen Estimator: Understanding Its Algorithm Components and Their Roles for Better Empirical Performance*. arXiv. <https://doi.org/10.48550/ARXIV.2304.11127>
