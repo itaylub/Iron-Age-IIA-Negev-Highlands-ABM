@@ -50,7 +50,7 @@ The observed and simulated records are not symmetrical. The observed record is a
 The model contains three types of entities: Households, Environment (represented as a raster grid) and Enclosed compounds. Each of the following entities has distinct attributes and roles in the model, as detailed below:
 
 - **Households:** The only agent type, representing an aggregation of closely related families, implemented as 10 nuclear families, each about 5-6 people. The families are not agents: they have no state of their own and appear in the model only as camps, the household's main camp and nine family camps placed within its territory each year. One of those families acts as the main branch of the household which stands for the leader of such social unit. The household communally manages its herd and all its sub-units revolve around the main household camp, bounded in a territory around it. The households are taken to represent the social level where decisions on where to move and camp, whether to build or reuse an enclosed compound and when to sell animals were taken (Khazanov, 1984; Salzman, 2004; Hammer, 2025), and thus are key for the emergence of the palimpsest pattern. The household is a modelling simplification, not a reconstruction of any specific tribal organisation. The model holds a stable population of nine households throughout a run; a household that fails is replaced by a new one (7.9). Nine is half the roughly 18 households the study area could support at carrying capacity: if the palimpsest forms from so few households, a larger population is expected to reinforce it (5).
-- **Environment:** The model's environment is represented as a raster grid of 318 × 280 cells, whose main layer (`suitability_raster`) is the composite score of the following environmental variables:
+- **Environment:** The model's environment is represented as a raster grid of 318 × 280 cells, whose main variable (`suitability_raster`) is the composite score of the following environmental variables:
   - Proximity to the Tell el-Qudeirat–Faynan corridor (permanent): walking-time cost-distance to the least-cost route between Tell el-Qudeirat and the Faynan copper district.
   - Proximity to permanent water (permanent): walking-time cost-distance to springs and wells.
   - Mean annual rainfall (permanent): the long-term mean, interpolated from IMS station records.
@@ -59,9 +59,9 @@ The model contains three types of entities: Households, Environment (represented
   - Resource exhaustion (dynamic): the degradation that past occupation has accumulated around each cell, recent occupation weighing more.
   - Reuse potential (dynamic): the accumulated occupation of each cell, which draws households back to used locations, above all to enclosed compounds.
 
-  Those variables are taken to represent the set of considerations that guided the locational decisions of the agents as well as their ability to invest in non-essential building (enclosed compounds). The environment is dynamic and updates landscape-wide once a year (according to the year's rainfall and the occupation history) and locally in relation to the agents' actions (e.g. a camp lowers the suitability of the cells around it for the rest of the year (7.5)). This dynamic representation of the environment is meant to capture the temporal dimension and considerations that led the agents' locational decisions. The environment records the agents' camps and enclosed compounds through the yearly occupation layer (`target_raster`), added each year to the occupation history (`return_raster`), which in turn alters the environmental values.
+  Those variables are taken to represent the set of considerations that guided the locational decisions of the agents as well as their ability to invest in non-essential building (enclosed compounds). The environment is dynamic and updates landscape-wide once a year (according to the year's rainfall and the occupation history) and locally in relation to the agents' actions (e.g. a camp lowers the suitability of the cells around it for the rest of the year (7.5)). This dynamic representation of the environment is meant to capture the temporal dimension and considerations that led the agents' locational decisions. The environment records the agents' camps and enclosed compounds through the yearly occupation raster (`target_raster`), added each year to the occupation history (`return_raster`), which in turn alters the environmental values.
 
-  Besides the composite, the grid holds two annual layers that are kept out of it: the year's pasture and cultivable land. Both derive from that year's rainfall, so weighting them beside it would count rainfall twice. The households read them directly instead: pasture, reduced where resources are exhausted, sets what the herds can graze; cultivable land lowers the herd a household needs; and both help rank the sites for enclosed compounds (7.6, 7.7, 7.8).
+  Besides the composite, the grid holds two yearly variables that are kept out of it: the year's pasture and cultivable land. Both derive from that year's rainfall, so weighting them beside it would count rainfall twice. The households read them directly instead: pasture, reduced where resources are exhausted, sets what the herds can graze; cultivable land lowers the herd a household needs; and both help rank the sites for enclosed compounds (7.6, 7.7, 7.8).
 - **Enclosed compounds:** Built structures that represent the enclosed compounds of the archaeological record (1.2), an architectural type that has been attributed significant importance throughout the research history (1.2). In the model, following the palimpsest hypothesis, they are taken to be communal infrastructure built from accumulated household surplus, rather than fortresses or seats of authority, and they are hypothesized to have served for seasonal storage, social gatherings and perhaps also exchange (Lubel and Davidovich, in press). They are the model's only lasting trace of household wealth, and through them the yearly decisions of a few households can fix places in the landscape for decades. No enclosed compounds exist at the start of a run; their number is an outcome of the households' prosperity rather than a parameter (7.8). Enclosed compounds have no behaviour of their own. Each occupies a single cell and holds a history of use, the year and household of every build or reuse, so one enclosed compound can record many visits by several households. A build or reuse is assumed to weigh more in the occupation history than a camp, so standing enclosed compounds draw households back (7.2), and in the output every cell that has held one becomes an enclosed compound site (7.10).
 
 #### 2.2 State variables
@@ -91,14 +91,14 @@ The state variables in the model are split for convenience of presentation by en
 |---|---|---|---|
 | Year (`year`) | integer; years | dynamic | the current year, counted from 0; a run lasts 75 years |
 | Rainfall order (`inds`) | list of integers; indices of the rainfall years | static within a run | the order of the 75 rainfall years of the yearly stack, shuffled once per run so that each is used once; some observed years are included in the stack more than once (6) |
-| Suitability weights (`weights`) | seven real numbers summing to 1; dimensionless | static | the weights of the seven layers in the composite, and the only parameters fitted in the calibration |
+| Suitability weights (`weights`) | seven real numbers summing to 1; dimensionless | static | the weights of the seven variables in the composite, and the only parameters fitted in the calibration |
 | Territories this year (`territories`) | list of sets of grid cells, each (x, y) integers | dynamic, reset each year | the territories already set this year, which later households avoid overlapping |
 | Enclosed compound events (`enclosures`) | list of (cell, (x, y) integers; year, integer; household) | dynamic | every build and reuse so far; this list is the state of the enclosed compounds |
 | Waiting replacements (`scheduled_new_agents`) | list of (herd, integer goats; surplus, real number in surplus units) | dynamic | the herd and surplus of households that failed this year, handed to their replacements at the start of the next |
 
-**Table S4.** Environment: grid layers (318 × 280 cells)
+**Table S4.** Environment: grid variables (318 × 280 cells)
 
-| Layer (code) | Type and scale | Static or dynamic | Meaning |
+| Variable (code) | Type and scale | Static or dynamic | Meaning |
 |---|---|---|---|
 | Corridor proximity (`kb_suitability_raster`) | real number, 0–10 | static | walking-time cost-distance to the least-cost route between Tell el-Qudeirat and the Faynan copper district (2.1) |
 | Permanent water (`pw_suitability_raster`) | real number, 0–10 | static | walking-time cost-distance to springs and wells (2.1) |
@@ -107,7 +107,7 @@ The state variables in the model are split for convenience of presentation by en
 | Current-year rainfall (`YrainFuzzyMember_calc`) | real number, 0–10 | yearly | the rainfall of the year in turn |
 | Resource exhaustion (`yi_hu_stressed_z`, kept as `stress_ras`) | real number, 0–10 | yearly | the occupation history smoothed over a 20-cell radius and rescaled: 10 where the surroundings are unused, falling to 0 where they are heavily used |
 | Reuse potential (`return_ras`) | real number, 0 upwards, no upper bound | yearly | the occupation history × 5, cell by cell |
-| Shared suitability (`suitability_raster`) | real number, 0–10, higher only where reuse potential is high | yearly, and lowered within the year around each camp | the weighted sum of the seven layers, set to 0 on slopes too steep for camping and outside the Negev Highlands outline |
+| Shared suitability (`suitability_raster`) | real number, 0–10, higher only where reuse potential is high | yearly, and lowered within the year around each camp | the weighted sum of the seven variables, set to 0 on slopes too steep for camping and outside the Negev Highlands outline |
 | Occupation history (`return_raster`) | real number, 0 upwards | yearly | halved each year, with last year's occupation added (cells at 2 or more weighted × 1.5) |
 | Occupation this year (`target_raster`) | real number, 0 upwards | within the year, reset each year | +0.5 per main camp, +0.25 per family camp, +1 per enclosed compound reuse, +(1 + 2 × prosperity index) per new enclosed compound |
 | Pasture (`veg_ras`) and grazable pasture (`veg_map`) | real number, 0–10 | yearly | the year's pasture, and the same reduced where resources are exhausted |
@@ -125,7 +125,7 @@ The state variables in the model are split for convenience of presentation by en
 
 #### 2.3 Scales
 
-The model's space is a discrete grid of 318 × 280 square cells, each 250 × 250 m, covering 79.5 km from north to south and 70 km from east to west. All layers share the Israel Transverse Mercator projection (EPSG:2039), consistent with the sites database (Lubel, 2026) and with the spatial analysis (Lubel and Davidovich, in press). The cell size balances computational cost against two spatial limits. The positional error of survey coordinates can be roughly 100–500 m, as most were taken by hand (Sion, 2014; Davidovich, 2014). Moreover, the remains of a site can often extend over some 400 m (e.g. Rothenberg, 1967; Bruins et al., 2012). A finer cell size would therefore suggest more precise site locations than the recorded coordinates and their own spread represent.
+The model's space is a discrete grid of 318 × 280 square cells, each 250 × 250 m, covering 79.5 km from north to south and 70 km from east to west. All spatial data share the Israel Transverse Mercator projection (EPSG:2039), consistent with the sites database (Lubel, 2026) and with the spatial analysis (Lubel and Davidovich, in press). The cell size balances computational cost against two spatial limits. The positional error of survey coordinates can be roughly 100–500 m, as most were taken by hand (Sion, 2014; Davidovich, 2014). Moreover, the remains of a site can often extend over some 400 m (e.g. Rothenberg, 1967; Bruins et al., 2012). A finer cell size would therefore suggest more precise site locations than the recorded coordinates and their own spread represent.
 
 The modelled area follows the natural topographic limits of the Negev Highlands, except in the west, where the placement area is cut at the modern Israel–Egypt border for lack of comparable environmental data (1.2). The Negev Highlands outline (3,251 km²) bounds the suitable landscape, and the placement area (2,347 km²) confines camps to the Israeli part. Space is bounded, not toroidal (Lake, 2020). The band between the masks acts as a buffer: degradation and resource availability are computed across it, but no camp is placed in it, which is meant to keep the region's edge from leaving an artefact in the simulated record. At this scale, the households' working distances of 5–7.5 km for territories and 5 km for Q and the enclosed compound search tie each decision to a local neighbourhood, while the pattern the model is judged on is regional (1.2).
 
@@ -144,10 +144,10 @@ Each simulated year runs four phases in a fixed order: an environment update, th
 1. **Environment update phase** (the model, once a year)
    1. Each household's main camp is kept as its last camp, and all households leave the grid.
    2. The list of this year's territories is emptied.
-   3. Last year's occupation layer is added to the occupation history, from which reuse potential and resource exhaustion are recomputed (7.2).
-   4. The next rainfall year in the run's order is read, and the shared suitability is recomputed from the seven weighted layers (7.1).
+   3. Last year's occupation is added to the occupation history, from which reuse potential and resource exhaustion are recomputed (7.2).
+   4. The next rainfall year in the run's order is read, and the shared suitability is recomputed from the seven weighted variables (7.1).
    5. The year's pasture and cultivable land are read, and grazable pasture is pasture reduced where resources are exhausted (7.6).
-   6. This year's occupation layer is set to zero.
+   6. This year's occupation is set to zero.
    7. Each household that failed in the previous year is replaced by a new one, which inherits its herd and surplus (7.9). Replacements place their camps in the same year.
 2. **Placement phase** (each household once, in random order)
    1. The household forgets part of its camp memory at random, older entries being more likely to go, and moves its home-range centre a tenth of the way towards last year's camp (7.3).
@@ -155,16 +155,16 @@ Each simulated year runs four phases in a fixed order: an environment update, th
    3. It sets its territory around the main camp, and the territory joins this year's list (7.4).
    4. It draws nine family camps inside the territory, one after another, and each lowers the shared suitability around it (7.4, 7.5).
    5. Its main camp lowers the shared suitability across the territory (7.5).
-   6. The main camp and the family camps enter the household's camp memory and this year's occupation layer.
+   6. The main camp and the family camps enter the household's camp memory and this year's occupation raster.
 3. **Economy phase** (each household once, in a new random order)
    1. The household updates its herd from the grazable pasture and the resource exhaustion in its territory (7.6).
    2. It calculates its surplus from culling and herd products, less consumption and the decay of stored surplus (7.7).
    3. It computes the environmental quality around its camp (Q) and its prosperity index (7.8).
-   4. From Year 4, the fifth year of a run, a household that is prosperous enough reuses a recent enclosed compound nearby or builds a new one, either of which enters this year's occupation layer (7.8).
+   4. From Year 4, the fifth year of a run, a household that is prosperous enough reuses a recent enclosed compound nearby or builds a new one, either of which enters this year's occupation raster (7.8).
    5. If its surplus runs short, the household sells animals. If it still fails, it leaves the grid and the schedule at once, and its herd and surplus are kept for its replacement (7.9).
    6. A household with ample surplus and a small herd buys livestock (7.7).
    7. Its manpower changes at random, and its stored surplus decays (7.7).
-4. **Bookkeeping phase** (the model, once a year): this year's occupation layer is stored, the year advances by one, and the households' state is recorded (4.11).
+4. **Bookkeeping phase** (the model, once a year): this year's occupation raster is stored, the year advances by one, and the households' state is recorded (4.11).
 
 Year 0 differs. Its environment and placement are part of initialisation (5), where the households place in the order they were created; Year 0 then runs the economy and bookkeeping. Years 1 to 74 run all four phases, and the run ends after the bookkeeping of Year 74, with no further environment update.
 
@@ -172,7 +172,7 @@ Both placement and economy phases update shared variables asynchronously. In the
 
 #### 3.2 Rationale for the processes
 
-The yearly environment update represents the variability of rainfall in the Negev Highlands. Annual rainfall in the region ranges from roughly 30 to 160 mm (Armon et al., 2019), and both its spatial and its interannual variability are high (Avni et al., 2019). This variability, more than the long-term average, is hypothesized to be one of the drivers behind the short-term movement at the base of the palimpsest hypothesis (Lubel and Davidovich, in press). Rainfall governs pasture and short-lived cultivation, both exploited opportunistically by mobile groups for subsistence needs (Rosen, 2017). Each year's rainfall therefore offers a different spread of pasture and cultivable land, while the permanent layers hold the region's stable environment constant (2.1). To ensure that the rainfall years are realistic, we use modern rainfall years, on the assumption that the Iron Age IIA climate was similar to the present (Goldsmith et al., 2023; Langgut and Finkelstein, 2023).
+The yearly environment update represents the variability of rainfall in the Negev Highlands. Annual rainfall in the region ranges from roughly 30 to 160 mm (Armon et al., 2019), and both its spatial and its interannual variability are high (Avni et al., 2019). This variability, more than the long-term average, is hypothesized to be one of the drivers behind the short-term movement at the base of the palimpsest hypothesis (Lubel and Davidovich, in press). Rainfall governs pasture and short-lived cultivation, both exploited opportunistically by mobile groups for subsistence needs (Rosen, 2017). Each year's rainfall therefore offers a different spread of pasture and cultivable land, while the permanent variables hold the region's stable environment constant (2.1). To ensure that the rainfall years are realistic, we use modern rainfall years, on the assumption that the Iron Age IIA climate was similar to the present (Goldsmith et al., 2023; Langgut and Finkelstein, 2023).
 
 The yearly choice of a main camp represents a household's seasonal return to the Negev Highlands, or its relocation within the region (2.3). Under the palimpsest hypothesis, the record accumulated from such repeated short-term occupations, and the yearly re-selection of camps is therefore hypothesized to be the process that generates the record's spatial pattern (Lubel and Davidovich, in press). Each household chooses on the year's shared suitability, adjusted by its own experience (7.3). The choice itself is probabilistic: more suitable cells are likelier to be chosen, but not certain to be. To represent the coordination between neighbouring households, a household rejects a candidate camp in an area crowded by the territories already set that year (7.4, 7.11), or if the area's shared suitability is too poor to support it (7.4). Over a run, favourable cells are expected to be revisited in many years, consecutive or not, and to accumulate dense remains, while unattractive cells, used only occasionally, will accumulate sparse traces only.
 
@@ -291,7 +291,7 @@ The model has no collectives.
 
 ### 4.11 Observation
 
-The key output of a run is a simulated record of sites, as both patterns are regional (1.2). Each year's occupation layer (2.2) is stored in the bookkeeping phase (3.1), and at the end of the run the stored layers are summed and translated into sites by an observation rule (4.2, 7.10). The two patterns are measured on the simulated record as on the observed one (1.2).
+The key output of a run is a simulated record of sites, as both patterns are regional (1.2). Each year's occupation raster (2.2) is stored in the bookkeeping phase (3.1), and at the end of the run the stored rasters are summed and translated into sites by an observation rule (4.2, 7.10). The two patterns are measured on the simulated record as on the observed one (1.2).
 
 To check the households' dynamics, each household's manpower, herd, surplus, prosperity index, position, enclosed compounds and the environmental quality around its camp (Q) (2.2) are recorded at initialisation and in every bookkeeping phase.
 
@@ -301,11 +301,11 @@ To check the households' dynamics, each household's manpower, herd, surplus, pro
 
 <!-- Agreed 2026-12-06 in the Claude doc "ODD Element 5: Initialisation". -->
 
-Each run is initialised from a single seed, from which all its random number generators are derived (4.9). The sensitivity analysis also varies the number of households. The model is spatially explicit, built from actual data from the Negev Highlands: four permanent layers and two masks (Table S10). These layers are separated from the annual layers, which are input data (6), and from the dynamic layers, computed during the run (7.2), only for technical reasons. The order of the rainfall years of the yearly stack (6) is drawn at the start of the run, and Year 0 uses the first of them (4.9). The run starts from an unoccupied landscape.
+Each run is initialised from a single seed, from which all its random number generators are derived (4.9). The sensitivity analysis also varies the number of households. The model is spatially explicit, built from actual data from the Negev Highlands: four permanent variables and two masks (Table S10). These variables are separated from the yearly variables, which are input data (6), and from the dynamic variables, computed during the run (7.2), only for technical reasons. The order of the rainfall years of the yearly stack (6) is drawn at the start of the run, and Year 0 uses the first of them (4.9). The run starts from an unoccupied landscape.
 
-**Table S10.** The permanent layers and masks that create the model world. The layers were rescaled to the 0–10 suitability scale by fuzzy membership functions in ArcGIS Pro (Fusco and de Runz, 2020).
+**Table S10.** The permanent variables and masks that create the model world. The variables were rescaled to the 0–10 suitability scale by fuzzy membership functions in ArcGIS Pro (Fusco and de Runz, 2020).
 
-| Layer | Source | Processing | Rescaling to 0–10 |
+| Variable | Source | Processing | Rescaling to 0–10 |
 |---|---|---|---|
 | Tell el-Qudeirat–Faynan corridor | Locations of Tell el-Qudeirat and the Faynan copper district | Walking-time cost-distance to the least-cost route between them, by Tobler's hiking function (Tobler, 1993; Herzog, 2020) | Decreasing fuzzy function; midpoint 4 h walking, spread 1 |
 | Permanent water | Springs and wells, from topographic maps and other sources. Man-made sources, such as cisterns, are left out, as it is unknown which of them date to the Iron Age and which are later | Walking-time cost-distance, by Tobler's hiking function | Decreasing fuzzy function; midpoint 3 h walking, spread 1 |
@@ -322,14 +322,14 @@ $$M = \max\left(35,\ \lfloor H / 20 \rfloor\right) \qquad \text{(Eq. S2)}$$
 
 ### 6. Input data
 
-The model is driven by one input, a yearly stack of three layers: the year's rainfall and, derived from it, pasture and cultivable land (Table S11; 2.1). The stack holds 75 rainfall years, one for each year of a run (2.3). Year 0 reads the first year in the run's random order at initialisation (5), and every later year reads the next in the environment update (3.1), so each of the 75 is used once (4.9). The layers were prepared by GIS processing in ArcGIS Pro before the model runs.
+The model is driven by one input, a yearly stack of three variables: the year's rainfall and, derived from it, pasture and cultivable land (Table S11; 2.1). The stack holds 75 rainfall years, one for each year of a run (2.3). Year 0 reads the first year in the run's random order at initialisation (5), and every later year reads the next in the environment update (3.1), so each of the 75 is used once (4.9). The variables were prepared by GIS processing in ArcGIS Pro before the model runs.
 
-**Table S11.** The yearly layers that drive the model, on the 0–10 suitability scale as in Table S10.
+**Table S11.** The yearly variables that drive the model, on the 0–10 suitability scale as in Table S10.
 
-| Layer | Source | Processing | Rescaling to 0–10 |
+| Variable | Source | Processing | Rescaling to 0–10 |
 |---|---|---|---|
 | Current-year rainfall (7.1) | IMS station records for the hydrological years (August–July) 1957/58 to 2020/21 with at least 20 stations reporting; some years are included more than once, to make up 75 | IDW, as for mean annual rainfall (Table S10) | Linear, 0 to 100 mm |
-| Pasture (7.6, 7.7, 7.8) | Vegetation types (Danin, 1983; Ron et al., 2024) and the year's rainfall | Each cell's pastoral value, set by its vegetation type (0–10), multiplied by the year's rainfall layer and divided by 10 | None: the product is already on 0–10 |
+| Pasture (7.6, 7.7, 7.8) | Vegetation types (Danin, 1983; Ron et al., 2024) and the year's rainfall | Each cell's pastoral value, set by its vegetation type (0–10), multiplied by the year's rainfall and divided by 10 | None: the product is already on 0–10 |
 | Cultivable land (7.7, 7.8) | Loess and Hatzeva Formation patches (Geological Survey of Israel); drainage basins from the JAXA ALOS PALSAR DEM | Basins by D8 flow accumulation. A patch is cultivable in a year when its basin's rainfall has a mean above 75 mm and a 25th percentile above 60 mm. Walking-time cost-distance to the cultivable patches, by Tobler's hiking function | Decreasing fuzzy function; midpoint 3 h walking, spread 1; the cells of a patch itself get 3.33, as camping on the patch is not ideal |
 
 Opportunistic cultivation in the region relied on runoff from the slopes above the fields (Bruins, 2012; Garty et al., 2025). The model therefore reads the year's rainfall across the whole basin draining into each patch (Table S11). The two rainfall thresholds that mark a patch as cultivable are model-design choices, set around the drought level at which cultivation models treat the crop as failing (Garty et al., 2025); the other limitations are given in Table S10 and 3.2.
@@ -338,15 +338,15 @@ Opportunistic cultivation in the region relied on runoff from the slopes above t
 
 #### 7.1 Suitability surface
 
-The shared suitability S of each cell is the weighted sum of seven layers on 0–10 scale (four permanent layers (Table S10), current-year rainfall (Table S11), and resource exhaustion and reuse potential (7.2)). The sum is multiplied by two masks, which set S to 0 where slope suitability is below 1 or the cell lies outside the Negev Highlands outline (Table S10; Eq. S3). S therefore stays on the 0–10 scale, except where reuse potential, which has no upper bound, is high (2.2). The layers are added, as the simplest way to combine them (KISS), and are therefore all brought to the same scale. The weights are dimensionless and sum to 1. In the calibration, each weight was drawn as an integer from 0 to 7 and the seven were divided by their sum; the calibrated values are in 7.11. S is computed for Year 0 at initialisation (5) and again in each environment update (3.1); within the year it is lowered around each camp (7.5) and rebuilt at the next update.
+The shared suitability S of each cell is the weighted sum of seven variables on 0–10 scale (four permanent variables (Table S10), current-year rainfall (Table S11), and resource exhaustion and reuse potential (7.2)). The sum is multiplied by two masks, which set S to 0 where slope suitability is below 1 or the cell lies outside the Negev Highlands outline (Table S10; Eq. S3). S therefore stays on the 0–10 scale, except where reuse potential, which has no upper bound, is high (2.2). The variables are added, as the simplest way to combine them (KISS), and are therefore all brought to the same scale. The weights are dimensionless and sum to 1. In the calibration, each weight was drawn as an integer from 0 to 7 and the seven were divided by their sum; the calibrated values are in 7.11. S is computed for Year 0 at initialisation (5) and again in each environment update (3.1); within the year it is lowered around each camp (7.5) and rebuilt at the next update.
 
-$$S(x,y) = m_{slope}(x,y)\, m_{ext}(x,y) \sum_{i=1}^{7} W_i L_i(x,y), \qquad \sum_{i=1}^{7} W_i = 1 \qquad \text{(Eq. S3)}$$
+$$S(x,y) = m_{slope}(x,y)\, m_{ext}(x,y) \sum_{i=1}^{7} W_i V_i(x,y), \qquad \sum_{i=1}^{7} W_i = 1 \qquad \text{(Eq. S3)}$$
 
-where Lᵢ are the seven layers and Wᵢ their weights; m\_slope is 0 where slope suitability is below 1 and 1 elsewhere; m\_ext is 1 inside the Negev Highlands outline and 0 outside it.
+where Vᵢ are the seven variables and Wᵢ their weights; m\_slope is 0 where slope suitability is below 1 and 1 elsewhere; m\_ext is 1 inside the Negev Highlands outline and 0 outside it.
 
-#### 7.2 Occupation history layers
+#### 7.2 Occupation history
 
-Each cell holds an occupation history A, the record of its past occupation. In each environment update (3.1), A is halved, representing slow recovery (3.2), and the occupation layer of the year just ended (Table S4) is added to it (Eq. S4). Cells whose occupation reached 2 or more in that year are weighted × 1.5, marking cells that have been heavily invested in, whether by repeated visits of households and their families or by the building of enclosed compounds. Two layers of the suitability surface (7.1) are derived from A. Reuse potential is A × 5, cell by cell (Eq. S5). Resource exhaustion, standing for long-term environmental degradation, smooths A over a circle of 20 cells (5 km) and rescales it from 10 down to 0 (Eq. S6). Reuse stays in its cell, as occupation adds to the infrastructure of that cell, while exhaustion spreads, as occupation degrades the cells around it as well. The factor of 5 and the limit of 2 in Eq. S6 were set by face validation in preliminary runs. At Year 0 the history is empty, so reuse potential is 0 and resource exhaustion 10 everywhere.
+Each cell holds an occupation history A, the record of its past occupation. In each environment update (3.1), A is halved, representing slow recovery (3.2), and the occupation raster of the last year (Table S4) is added to it (Eq. S4). Cells whose occupation reached 2 or more in that year are weighted × 1.5, marking cells that have been heavily invested in, whether by repeated visits of households and their families or by the building of enclosed compounds. Two variables of the suitability surface (7.1) are derived from A. Reuse potential is A × 5, cell by cell (Eq. S5). Resource exhaustion, standing for long-term environmental degradation, smooths A over a circle of 20 cells (5 km) and rescales it from 10 down to 0 (Eq. S6). Reuse stays in its cell, as occupation adds to the infrastructure of that cell, while exhaustion spreads, as occupation degrades the cells around it as well. The factor of 5 and the limit of 2 in Eq. S6 were set by face validation in preliminary runs. At Year 0 the history is empty, so reuse potential is 0 and resource exhaustion 10 everywhere.
 
 $$A_t(x,y) = 0.5\,A_{t-1}(x,y) + \begin{cases} 1.5\,O_{t-1}(x,y) & \text{if } O_{t-1}(x,y) \ge 2 \\ O_{t-1}(x,y) & \text{otherwise} \end{cases} \qquad \text{(Eq. S4)}$$
 
@@ -354,7 +354,7 @@ $$R_t(x,y) = 5\,A_t(x,y) \qquad \text{(Eq. S5)}$$
 
 $$E_t(x,y) = 10 \cdot \min\!\left(1,\ \max\!\left(0,\ 1 - \tfrac{(K \ast A_t)(x,y)}{2}\right)\right) \qquad \text{(Eq. S6)}$$
 
-where t is the year, O the occupation layer (Table S4), R reuse potential, E resource exhaustion, ∗ convolution, and K the smoothing kernel: each cell within 20 cells weighted 1/(d + 1)², d being its distance in cells, with the weights normalised to sum to 1.
+where t is the year, O the occupation raster (Table S4), R reuse potential, E resource exhaustion, ∗ convolution, and K the smoothing kernel: each cell within 20 cells weighted 1/(d + 1)², d being its distance in cells, with the weights normalised to sum to 1.
 
 #### 7.3 Memory and territorial attachment
 
@@ -441,7 +441,7 @@ where M is the household's full manpower, including the manpower set aside (7.7)
 
 An eligible household first looks for an enclosed compound to reuse, since reuse costs far less than building a new one. It can do so only if it has enough free manpower (7.7) and enough surplus not to be driven into crisis (7.9). The search covers the area within 20 cells of its camp and skips any enclosed compound another household occupies this year. It begins with the household's own enclosed compounds, those it has used within the last few decades, which appeal to it most, as it has a connection to them. It then extends to enclosed compounds other households have used within a shorter span, which are a lesser choice. An enclosed compound used more recently, or with more pasture and cultivable land near it, is more likely to be chosen: the household picks one at random, weighted in this way. Reuse costs manpower and surplus, and most of the manpower returns to the household afterwards.
 
-A household that finds nothing to reuse may build a new enclosed compound instead. Building is a larger investment: it requires a higher prosperity index and more free manpower and surplus than reuse, and it costs more. The household chooses the site within its territory. It prefers its own earlier enclosed compounds, of any age. It may also build on an enclosed compound of another household left unused for some time, as reuse after so long requires more resources. If these are poor sites, or by chance, it also considers new cells whose suitability, pasture and cultivable land are clearly better than those around its camp. As in reuse, it picks one site at random, the better sites being more likely. If it finds no site at all, it builds the enclosed compound at its camp, on the assumption that without a clearly better place there is no reason to move. A new enclosed compound adds more to the year's occupation layer than a reuse, the more so the more prosperous the household (Table S4), so it weighs heavily in the occupation history (7.2). The values are in Table S13; they are assumed or set by face validation in preliminary runs.
+A household that finds nothing to reuse may build a new enclosed compound instead. Building is a larger investment: it requires a higher prosperity index and more free manpower and surplus than reuse, and it costs more. The household chooses the site within its territory. It prefers its own earlier enclosed compounds, of any age. It may also build on an enclosed compound of another household left unused for some time, as reuse after so long requires more resources. If these are poor sites, or by chance, it also considers new cells whose suitability, pasture and cultivable land are clearly better than those around its camp. As in reuse, it picks one site at random, the better sites being more likely. If it finds no site at all, it builds the enclosed compound at its camp, on the assumption that without a clearly better place there is no reason to move. A new enclosed compound adds more to the year's occupation raster than a reuse, the more so the more prosperous the household (Table S4), so it weighs heavily in the occupation history (7.2). The values are in Table S13; they are assumed or set by face validation in preliminary runs.
 
 #### 7.9 Crisis and replacement
 
@@ -451,7 +451,7 @@ Its surplus and herd are kept for a successor, created at the next environment u
 
 #### 7.10 Site classification
 
-Site classification translates the simulated occupation into a record of sites comparable with the archaeological record (4.2, 4.11). It runs in two steps at the end of a run. First, each cell's yearly occupation layers are summed over the 75 years, and a cell counts as a site once its sum reaches 0.6. Each year a main camp adds 0.5 to its cell and a family camp 0.25 (Table S4). A single visit falls below the threshold, as it is almost unidentifiable in the record; only a few repeated visits make a site. Above the threshold, a cell counts as a site however briefly or intensively it was used, as a site is recorded by the presence of stone-built structures. Second, every cell where an enclosed compound was built or reused becomes an enclosed compound site, whatever its sum. The two patterns are then measured on these sites as on the observed ones (1.2). The threshold was set by face validation in preliminary runs.
+Site classification translates the simulated occupation into a record of sites comparable with the archaeological record (4.2, 4.11). It runs in two steps at the end of a run. First, each cell's yearly occupation rasters are summed over the 75 years, and a cell counts as a site once its sum reaches 0.6. Each year a main camp adds 0.5 to its cell and a family camp 0.25 (Table S4). A single visit falls below the threshold, as it is almost unidentifiable in the record; only a few repeated visits make a site. Above the threshold, a cell counts as a site however briefly or intensively it was used, as a site is recorded by the presence of stone-built structures. Second, every cell where an enclosed compound was built or reused becomes an enclosed compound site, whatever its sum. The two patterns are then measured on these sites as on the observed ones (1.2). The threshold was set by face validation in preliminary runs.
 
 #### 7.11 Parameters
 
@@ -459,7 +459,7 @@ Table S12 gives the calibrated weights of the suitability surface (7.1), and Tab
 
 **Table S12.** The calibrated weights of the suitability surface (7.1).
 
-| Layer | Weight, integer (normalised) |
+| Variable | Weight, integer (normalised) |
 |---|---|
 | Tell el-Qudeirat–Faynan corridor | 6 (0.30) |
 | Permanent water | 1 (0.05) |
