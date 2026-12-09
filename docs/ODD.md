@@ -601,10 +601,6 @@ Table S15 lists the five tests, the values tested and the runs. The run-length t
 | Territory | Territory (7.4) | Flexible; fixed from Year 0 |
 | Site threshold | Threshold (7.10) | 0.6; 0.1 to 1.0 in steps of 0.1 (no new runs) |
 
-### Simulation experiments for model analysis
-
-> **To write** (S7 p. 3 on). The experiments run to analyse the model and answer its question.
-
 ## Software and data availability
 
 > **Material.** Code: <https://github.com/itaylub/Iron-Age-IIA-Negev-Highlands-ABM> (Zenodo software DOI 10.5281/zenodo.21336898; new version to come). Data: Zenodo 10.5281/zenodo.20473345. Python with Mesa 3.5.1 (`requirements.txt`, `environment.yml`).
