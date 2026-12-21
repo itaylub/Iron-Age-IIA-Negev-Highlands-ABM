@@ -1,22 +1,18 @@
 # Iron Age IIA Negev Highlands ABM: ODD model description
 
-> **Skeleton (2026-10-26).** Headings follow Grimm et al. (2020), supplement S1 (ODD guidance and checklists); the section after the ODD follows supplement S7 (describing simulation experiments). Each "To write" block paraphrases the S1 checklist for that part, with S1 page numbers; S1 asks authors to reuse its own checklist wording, so take the exact phrases from S1 when writing. "Material" points to the wiki pages and settled decisions to draw on. Delete both kinds of block as each part is written. The text describes the code on branch `claude/separate-pr-code-fixes` (model code as of `5a83e8d`; see `wiki/model/overview.md` for the commit).
-
-<!-- Opening sentence: S1 p. 2 asks every ODD to begin with a fixed sentence citing Grimm et al. 2006 and Grimm et al. 2020. Copy it verbatim from S1 p. 2 here. -->
+The model description follows the ODD (Overview, Design concepts, Details) protocol for describing individual- and agent-based models (Grimm et al. 2006), as updated by Grimm et al. (2020).
 
 ## Overview
 
 ### 1. Purpose and patterns
 
-<!-- Agreed 2026-10-26. Open: the citation for the Iron Age IIA intensification in 1.1 ("[citation to add]"); naming and citing the competing interpretation after "sedentary settlement" in 1.1 is deferred. -->
-
 #### 1.1 Purpose
 
 Following the classification of Lake (2014), the model is of the hypothesis-testing type. It assesses the plausibility of the palimpsest hypothesis, testing whether a proposed mechanism can produce the observed archaeological pattern.
 
-The palimpsest hypothesis, as tested here, holds that the stone-built sites of the Negev Highlands accumulated over decades during the economic intensification of the Iron Age IIA [citation to add]. Both site types, the enclosed compounds and the other sites, represent the repeated seasonal returns of a few mobile pastoral households. They therefore do not record a single horizon of contemporaneous sedentary settlement. The model asks whether such local households, moving each year in response to the environment and to their own past use of the land, can generate a regional distribution of sites and a share of enclosed compounds similar to those observed.
+The palimpsest hypothesis, as tested here, holds that the stone-built sites of the Negev Highlands accumulated over decades during the economic intensification of the Iron Age IIA (Lubel and Davidovich, in press). Both site types, the enclosed compounds and the other sites, represent the repeated seasonal returns of a few mobile pastoral households. They therefore do not record a single horizon of contemporaneous sedentary settlement. The model asks whether such local households, moving each year in response to the environment and to their own past use of the land, can generate a regional distribution of sites and a share of enclosed compounds similar to those observed.
 
-This is a test of plausibility rather than of validity. Reproducing the patterns would show that the mechanisms suffice to generate them, but would not rule out other explanations. A secondary purpose is to estimate, through calibration, the relative importance of the environmental and historical factors that shaped where households camped.
+This is a test of plausibility rather than of validity. Reproducing the patterns would show that the mechanisms can generate them, but would not rule out other explanations. A secondary purpose is to estimate, through calibration, the relative importance of the environmental and historical factors that shaped where households camped.
 
 #### 1.2 Patterns
 
@@ -28,7 +24,7 @@ The observed record comprises 463 Iron Age IIA sites, 32 of them enclosed compou
 
 The pattern is measured with a standard deviational ellipse, centred on the mean of the sites, with its two axes scaled to two standard deviations of their spread along the directions of greatest and least dispersion (Yuill, 1971). Its size, elongation and orientation describe where the sites concentrate and along which axis they are drawn out. The observed ellipse is 2.2 times as long as it is wide because of the east–west band, and the sites in the north-east turn its long axis northward, to 55.7° from east.
 
-**Pattern 2: the site-type ratio.** Enclosed compounds, structures with a central courtyard enclosed by a casemate wall, are thought in the literature to be the central nodes of this phenomenon (e.g. Aharoni et al., 1960; Rothenberg, 1967; Meshel, 1975; Haiman, 1992; Cohen and Cohen Amin, 2004; Finkelstein, 2014). Sites with an enclosed compound are a small minority, and they may also include circular structures, rectangular structures, towers, four-room houses or unclassified structures. The other sites have no enclosed compound and consist of these structure types alone, singly or in combination. The site classification follows Lubel (2026). The two types are hypothesized to contribute to the archaeological record differently: the other sites record frequent, short-lived repositioning of small social units (e.g. nuclear families), whereas the enclosed compounds were probably reoccupied and reused over longer intervals (Ben-Yosef, 2026; Lubel and Davidovich, in press). The palimpsest hypothesis takes the enclosed compounds to be communal, kin-based, multi-purpose territorial centres, built from accumulated household surplus and reused over the years. The ratio of enclosed compounds to other sites therefore tests whether the households' decisions to build and reuse enclosed compounds produce them at a frequency resembling the observed one.
+**Pattern 2: the site-type ratio.** Enclosed compounds, structures with a central courtyard enclosed by a casemate wall, are thought in the literature to be the central nodes of this phenomenon (e.g. Aharoni et al., 1960; Rothenberg, 1967; Meshel, 1974; Haiman, 1992; Cohen and Cohen Amin, 2004; Finkelstein, 2014). Sites with an enclosed compound are a small minority, and they may also include circular structures, rectangular structures, towers, four-room houses or unclassified structures. The other sites have no enclosed compound and consist of these structure types alone, singly or in combination. The site classification follows Lubel (2026). The two types are hypothesized to contribute to the archaeological record differently: the other sites record frequent, short-lived repositioning of small social units (e.g. nuclear families), whereas the enclosed compounds were probably reoccupied and reused over longer intervals (Ben-Yosef, 2026; Lubel and Davidovich, in press). The palimpsest hypothesis takes the enclosed compounds to be communal, kin-based, multi-purpose territorial centres, built from accumulated household surplus and reused over the years. The ratio of enclosed compounds to other sites therefore tests whether the households' decisions to build and reuse enclosed compounds produce them at a frequency resembling the observed one.
 
 **Table S1.** The two patterns: observed values and tests.
 
@@ -42,8 +38,6 @@ Matching both patterns at once reduces equifinality, since many parameter sets m
 The observed and simulated records are not symmetrical. The observed record is an accumulation of seasonal activity across the period, filtered further by differential preservation, variable survey coverage and post-depositional processes; the simulated record holds every household position and enclosed compound over the run. The model is therefore judged realistic enough not when it matches the observed patterns exactly, but when the remaining differences could plausibly be attributed to this asymmetry.
 
 ### 2. Entities, state variables, and scales
-
-<!-- Agreed 2026-11-24 in the Claude doc "ODD Element 2: Entities, state variables, and scales". -->
 
 #### 2.1 Entities
 
@@ -135,8 +129,6 @@ A run lasts 75 steps (Years 0–74), and each step uses one of the 75 rainfall y
 
 ### 3. Process overview and scheduling
 
-<!-- Agreed 2026-12-01 in the Claude doc "ODD Element 3: Process overview and scheduling" (3.1 and 3.2 on 2026-11-25, 3.3 on 2026-12-01). -->
-
 #### 3.1 Schedule
 
 Each simulated year runs four phases in a fixed order: an environment update, the placement of the households' camps, the households' economy, and bookkeeping. The households run placement and economy phases as two separate passes, so every household places its camps before any household updates its herd. Each pass takes the households in a random order, drawn anew for every pass and every year from the run's seeded random number generator (4.9).
@@ -180,7 +172,7 @@ The territory represents the area a household's herds range over during the year
 
 Degradation around camps represents the depletion of a camp's surroundings by grazing, trampling and the gathering of wood and water. Overgrazing in particular can exhaust the vegetation of such an arid environment, which then recovers only slowly (compare Boles et al., 2019; Meroz et al., 2023). The model therefore lowers the shared suitability around each main and family camp as soon as it is placed, most at the camp and less with distance from it (7.5). Households placed later in the same year thus face an already degraded landscape, so that the coordination between neighbours also arises through environmental limitation. To represent the slow recovery, each year's occupation also enters the occupation history, in which recent years weigh more than earlier ones and whose effect fades over several years (7.2). This shifting patchwork of depleted and recovered locations is hypothesized to be one of the temporal mechanisms at the core of the palimpsest hypothesis. Both functions are deliberately simple, as full ecological models lie beyond the scope of this work.
 
-Camp memory and attachment to a home range represent the experience a household brings to its yearly choice. Spatial inertia is widely reported in pastoral systems, where a group's camps recur on the same ground, or close to it, from one year to the next (Avni, 1996; Galilee, 2013; Hammer, 2014; Meraiot et al., 2021). To represent it, each household's suitability carries a pull towards the general area of its past activity and towards last year's territory (7.3). Its memory of individual camps draws it back to those that were good in the year of occupation and away from poor ones. As memories get older they fade and have a higher probability of being forgotten (7.3). Past occupation also raises the reuse potential of each used cell, as each visit is assumed to add to the built infrastructure there, above all at enclosed compounds (7.2). Under the palimpsest hypothesis, the density of sites reflects repeated, largely seasonal occupations, with favoured places revisited across generations (Lubel and Davidovich, in press). These attachments are therefore expected to concentrate the households' occupation over a run, while degradation (7.5) works against them.
+Camp memory and attachment to a home range represent the experience a household brings to its yearly choice. Spatial inertia is widely reported in pastoral systems, where a group's camps recur on the same ground, or close to it, from one year to the next (Avni, 1996; Galilee et al., 2013; Hammer, 2014; Meraiot et al., 2021). To represent it, each household's suitability carries a pull towards the general area of its past activity and towards last year's territory (7.3). Its memory of individual camps draws it back to those that were good in the year of occupation and away from poor ones. As memories get older they fade and have a higher probability of being forgotten (7.3). Past occupation also raises the reuse potential of each used cell, as each visit is assumed to add to the built infrastructure there, above all at enclosed compounds (7.2). Under the palimpsest hypothesis, the density of sites reflects repeated, largely seasonal occupations, with favoured places revisited across generations (Lubel and Davidovich, in press). These attachments are therefore expected to concentrate the households' occupation over a run, while degradation (7.5) works against them.
 
 The herd and surplus represent the household's economic assets, which link the quality of its environment to what it can invest (in the simplified model, by building). Subsistence is taken to have been multi-resourced nomadism (compare Salzman, 2004; Rosen, 2017), relying primarily on pastoralism, copper manufacture and trade, and opportunistic agriculture. The herd therefore grows or contracts with the pasture in the household's territory (7.6), and cultivable land in the territory lowers the household's reliance on livestock, as in models of similar systems (compare Rosen and Finkelstein, 1992; Günther et al., 2021). Surplus represents the stored wealth a household accumulates beyond its subsistence needs and livestock, held as an abstract quantity rather than in any one commodity (7.7). It stands for the household's liquid resources, although in the model it is drawn from the herd alone. Because the model covers only the Negev Highlands part of the system, activities outside the region, such as copper production and trade, are not simulated; they are assumed instead to lower the herd a household needs (compare Rosen and Finkelstein, 1992) (7.7). A household draws on its surplus to build and maintain enclosed compounds and to weather poor years (7.8, 7.9). In the model, the enclosed compounds are built from accumulated household surplus, a simplification that lets their number emerge from the households' prosperity rather than be set as a parameter (2.1). To represent the difficulty of storage and the social pressure to redistribute, surplus decays each year and large holdings are capped (7.7).
 
@@ -196,11 +188,9 @@ The phases run in the order in which each depends on the last. The environment i
 
 ## Design concepts
 
-<!-- Agreed in the Claude doc "ODD Element 4: Design concepts": 4.1-4.8 on 2026-12-01, 4.9-4.11 on 2026-12-06. -->
-
 ### 4.1 Basic principles
 
-The model is of the hypothesis-testing type (following Lake, 2014) and tests the plausibility of the palimpsest hypothesis (1.1). The short-term movement, characteristic of pastoral mobility, from which the palimpsest emerges lies below the resolution of radiocarbon and ceramic dating (Cribb, 1991; Hammer, 2025). ABM suits a test of this hypothesis, as a regional record emerging from the yearly decisions of individual households is hypothesized, taking advantage of the method's focus on individuals (Lake, 2015; Romanowska et al., 2021). The model results are evaluated by a pattern-oriented approach (POM; Grimm et al., 2005), using two patterns (1.2). The model's basic principles are given and are not tested, as it tests only whether the processes they describe suffice to generate patterns similar to the record's.
+The model is of the hypothesis-testing type (following Lake, 2014) and tests the plausibility of the palimpsest hypothesis (1.1). The short-term movement, characteristic of pastoral mobility, from which the palimpsest emerges lies below the resolution of radiocarbon and ceramic dating (Cribb, 1991; Hammer, 2025). ABM suits a test of this hypothesis, as a regional record emerging from the yearly decisions of individual households is hypothesized, taking advantage of the method's focus on individuals (Lake, 2015; Romanowska et al., 2021). The model results are evaluated by a pattern-oriented approach (POM; Grimm et al., 2005), using two patterns (1.2). The model's basic principles are given and are not tested, as it tests only whether the processes they describe can generate patterns similar to the record's.
 
 The households' behavioural rules rest on existing ethnographic and archaeological descriptions of pastoral nomadism, cited with each process in 3.2. The rules are general, simplified and tentative: they are meant to be broadly consistent with the palimpsest hypothesis, and do not aspire to replicate exactly how the Iron Age IIA population behaved. Several rules rest on the concept of carrying capacity, defined as 'the population that a given area can support' (Hartvigsen, 2013; on its complicated use in archaeology see e.g. Glassow, 1978; Caple and Løvschal, 2025). The model uses carrying capacity in a generalised sense. The suitability of each cell combines permanent and dynamic variables (2.1, 7.1, 7.2). Households weigh these factors through one weighted suitability score. The weights are calibrated, as the balance between the factors is not assumed, and estimating that balance, which represents households' priorities, is the model's secondary purpose (1.1, 7.1). Carrying capacity also sets the number of households, the rejection of camps whose surroundings are too poor, and the herd a territory can support (2.1, 7.4, 7.6). The number of households and the herd size capacity are derived from Rosen and Finkelstein (1992; following Seligman et al., 1962) with adaptations (2.1, 7.6).
 
@@ -240,7 +230,7 @@ Households make no explicit predictions, they estimate neither future conditions
 
 ### 4.7 Sensing
 
-Households know their own state exactly (2.2) and sense their environment and other households as listed below (Table S7). Sensed values are known exactly, with no noise. A household's better knowledge of areas it had previously used, and its experience in them, enter through its personal suitability score, which adjusts the shared suitability around its home range, last year's territory and past camps (7.3). This assumes that households knew well the region they return to year after year (e.g. Avni, 1996; Galilee, 2013; Hammer, 2014; Meraiot et al., 2021).
+Households know their own state exactly (2.2) and sense their environment and other households as listed below (Table S7). Sensed values are known exactly, with no noise. A household's better knowledge of areas it had previously used, and its experience in them, enter through its personal suitability score, which adjusts the shared suitability around its home range, last year's territory and past camps (7.3). This assumes that households knew well the region they return to year after year (e.g. Avni, 1996; Galilee et al., 2013; Hammer, 2014; Meraiot et al., 2021).
 
 **Table S7.** What households sense.
 
@@ -298,8 +288,6 @@ To check the households' dynamics, each household's manpower, herd, surplus, pro
 ## Details
 
 ### 5. Initialization
-
-<!-- Agreed 2026-12-06 in the Claude doc "ODD Element 5: Initialisation". -->
 
 Each run is initialised from a single seed, from which all its random number generators are derived (4.9). The sensitivity analysis also varies the number of households. The model is spatially explicit, built from actual data from the Negev Highlands: four permanent variables and two masks (Table S10). These variables are separated from the yearly variables, which are input data (6), and from the dynamic variables, computed during the run (7.2), only for technical reasons. The order of the rainfall years of the yearly stack (6) is drawn at the start of the run, and Year 0 uses the first of them (4.9). The run starts from an unoccupied landscape.
 
@@ -533,8 +521,6 @@ Table S12 gives the calibrated weights of the suitability surface (7.1), and Tab
 
 ### 8. Calibration and model output verification
 
-<!-- Agreed 2026-12-09 in the Claude doc "ODD: Calibration". -->
-
 #### 8.1 Calibrated parameters
 
 Calibration focused on the weights of the seven suitability variables, whose balance stands for the households' priorities (1.1, 4.1). The weights set how strongly each variable, permanent, yearly or dynamic (7.1), affects the households' yearly locational decision, leading to the accumulation of human activity in certain cells, which become sites once it is high enough (7.10). Other parameters are fixed from sources, assumption or face validation (Table S13), and some of them were varied in the sensitivity analysis (9). All seven weights were calibrated together, each trial drawing all seven.
@@ -581,8 +567,6 @@ The ten leading distinct weight sets were re-run 30 times each on fresh seeds, a
 
 ### 9. Sensitivity analysis
 
-<!-- Agreed 2026-12-09 in the Claude doc "ODD: Sensitivity analysis". -->
-
 #### 9.1 Design
 
 The sensitivity analysis asks how far the calibrated result depends on choices fixed before the calibration (Romanowska et al., 2021). Four fixed choices were tested (run length, number of households, territory, site threshold), which are basic characteristics of the system that were fixed for simplicity. Additionally, a null baseline of equal weights was tested. The analysis is local, one factor at a time: each test changes one setting of the calibrated model and keeps the rest. Every test also re-runs the calibrated model on the same seeds, so each test stands on its own. Each changed setting is compared with the calibrated model run by run, on the same seed, and counts as changing the result when the difference is larger than chance alone would produce (95% confidence interval). The outputs examined are the same as in the calibration.
@@ -603,12 +587,120 @@ Table S15 lists the five tests, the values tested and the runs. The run-length t
 
 ## Software and data availability
 
-> **Material.** Code: <https://github.com/itaylub/Iron-Age-IIA-Negev-Highlands-ABM> (Zenodo software DOI 10.5281/zenodo.21336898; new version to come). Data: Zenodo 10.5281/zenodo.20473345. Python with Mesa 3.5.1 (`requirements.txt`, `environment.yml`).
+The model code is available on GitHub (<https://github.com/itaylub/Iron-Age-IIA-Negev-Highlands-ABM>) under the MIT licence, and the version described here ([version number]) is archived on Zenodo ([DOI of the new software version]). The input data are archived separately on Zenodo ([DOI of the new data version]) under the CC BY 4.0 licence. They hold the permanent variables and masks (5), the yearly stack (6) and the observed sites used in the calibration (1.2). `docs/DATA.md` describes each file.
+
+The model is written in Python with Mesa. Table S14 gives the software versions of the calibration. The Mesa version is fixed in `requirements.txt` and `environment.yml`, as a seeded run is reproduced only with the same version. The calibration (8) runs with `scripts/calibrate.py` and the sensitivity tests (9) with `scripts/sensitivity.py`.
 
 ## References
 
-> Grimm et al. 2006; Grimm et al. 2020; Lake 2014; the sources cited in the sections above.
+Aharoni, Y., Evenari, M., Shanan, L., & Tadmor, N. H. (1960). The Ancient Desert Agriculture of the Negev: V. An Israelite Agricultural Settlement at Ramat Matred. *Israel Exploration Journal*, *10*(2), 97–111.
 
-Akiba, T., Sano, S., Yanase, T., Ohta, T., & Koyama, M. (2019). Optuna: A Next-generation Hyperparameter Optimization Framework. *Proceedings of the 25th ACM SIGKDD International Conference on Knowledge Discovery and Data Mining*.
+Akiba, T., Sano, S., Yanase, T., Ohta, T., & Koyama, M. (2019). Optuna: A Next-generation Hyperparameter Optimization Framework. *Proceedings of the 25th ACM SIGKDD International Conference on Knowledge Discovery & Data Mining*, 2623–2631. <https://doi.org/10.1145/3292500.3330701>
+
+Armon, M., Morin, E., & Enzel, Y. (2019). Overview of modern atmospheric patterns controlling rainfall and floods into the Dead Sea: Implications for the lake’s sedimentology and paleohydrology. *Quaternary Science Reviews*, *216*, 58–73. <https://doi.org/10.1016/j.quascirev.2019.06.005>
+
+Avni, G. (1996). *Nomads, farmers, and town-dwellers: Pastoralist-sedentist interaction in the Negev Highlands, sixth-eighth centuries CE*. Israel Antiquities Authority.
+
+Avni, Y., Avni, G., & Porat, N. (2019). A review of the rise and fall of ancient desert runoff agriculture in the Negev Highlands—A model for the southern Levant deserts. *Journal of Arid Environments*, *163*, 127–137. <https://doi.org/10.1016/j.jaridenv.2019.01.010>
+
+Ben-Yosef, E. (2026). A new interpretation of the Iron Age Negev Highlands sites. *Antiguo Oriente*, *23*, 91–137. <https://doi.org/10.32028/antor.v23i.3463>
+
+Boaretto, E., Finkelstein, I., & Shahack-Gross, R. (2010). Radiocarbon Results from the Iron IIA Site of Atar Haroa in the Negev Highlands and their Archaeological and Historical Implications. *Radiocarbon*, *52*(1), 1–12. <https://doi.org/10.1017/S0033822200044982>
+
+Boles, O. J. C., Shoemaker, A., Courtney Mustaphi, C. J., Petek, N., Ekblom, A., & Lane, P. J. (2019). Historical Ecologies of Pastoralist Overgrazing in Kenya: Long-Term Perspectives on Cause and Effect. *Human Ecology*, *47*(3), 419–434. <https://doi.org/10.1007/s10745-019-0072-9>
+
+Bruins, H. J. (2012). Ancient desert agriculture in the Negev and climate-zone boundary changes during average, wet and drought years. *Journal of Arid Environments*, *86*, 28–42. <https://doi.org/10.1016/j.jaridenv.2012.01.015>
+
+Bruins, H. J., Plicht, J. van der, & Haiman, M. (2012). Desert Habitation History by 14C Dating of Soil Layers in Rural Building Structures (Negev, Israel): Preliminary Results from Horvat Haluqim. *Radiocarbon*, *54*(3–4), 391–406. <https://doi.org/10.1017/S0033822200047160>
+
+Bruins, H. J., & van der Plicht, J. (2007). Radiocarbon Dating the “Wilderness of Zin.” *Radiocarbon*, *49*(2), 481–497. <https://doi.org/10.1017/S0033822200042417>
+
+Caple, Z., & Løvschal, M. (2025). Agropastoral possibilism and the trajectorial affordances of Danish inland heaths: A study of deep‐time entrapment. *Journal of the Royal Anthropological Institute*, *31*(3), 850–873. <https://doi.org/10.1111/1467-9655.14260>
+
+Cohen, R., & Cohen Amin, R. (2004). *Ancient Settlement of the Negev Highlands: Volume II: The Iron Age and The Persian Period (hebrew)*. Israel Antiquities Authority.
+
+Cribb, R. (1991). *Nomads in archaeology*. Cambridge University Press.
+
+Dahl, G., & Hjort, A. (1976). *Having herds: Pastoral herd growth and household economy*. Dep. of social anthropology, Univ. of Stockholm [Socialantropologiska inst., Stockholms univ.].
+
+Danin, A. (1983). *Desert vegetation of Israel and Sinai*. Cana.
+
+Davidovich, U. (2014). *The Judean Desert during the Chalcolithic, Bronze and Iron Ages (Sixth-First Millennia BCE): Desert and Sown Relations in light of Activity Patterns in a Defined Desert Environment (hebrew)* [Ph.D.]. The Hebrew University of Jerusalem.
+
+Finkelstein, I. (2014). The Southern Steppe of the Levant ca. 1050–750 BCE: A Framework for a Territorial History. *Palestine Exploration Quarterly*, *146*(2), 89–104. <https://doi.org/10.1179/0031032814Z.00000000092>
+
+Finkelstein, I., & Piasetzky, E. (2011). The Iron Age Chronology Debate: Is the Gap Narrowing? *Near Eastern Archaeology*, *74*(1), 50–54. <https://doi.org/10.5615/neareastarch.74.1.0050>
+
+Fusco, J., & de Runz, C. (2020). Spatial Fuzzy Sets. In *Archaeological Spatial Analysis* (1st Edition, pp. 169–191). Routledge. <https://doi.org/10.4324/9781351243858-10>
+
+Galilee, E., Kark, R., & Kresel, G. (2013). “Like Footprints in the Desert”: Reflection of Tribal Boundaries and Immigration processes in Negev Bedouin Cemeteries 1800 – 1966. *Hamizrah Hahadash (The new orient)*, (52), 116–137.
+
+Gallagher, C. A., Chudzinska, M., Larsen‐Gray, A., Pollock, C. J., Sells, S. N., White, P. J. C., & Berger, U. (2021). From theory to practice in pattern‐oriented modelling: Identifying and using empirical patterns in predictive models. *Biological Reviews*, *96*(5), 1868–1888. <https://doi.org/10.1111/brv.12729>
+
+Garty, B., Gambash, G., Levy, S. T., & Bar-Oz, G. (2025). Wine economy in Byzantine Shivta (Negev, Israel): Exploring the role of runoff agriculture and droughts through Agent-Based Modeling. *PLOS One*, *20*(7), e0325204. <https://doi.org/10.1371/journal.pone.0325204>
+
+Glassow, M. A. (1978). The concept of carrying capacity in the study of culture process. In *Advances in Archaeological Method and Theory* (pp. 31–48). Elsevier. <https://doi.org/10.1016/b978-0-12-003101-6.50008-1>
+
+Goldsmith, Y., Cohen, O., Stein, M., Torfstein, A., Kiro, Y., Kushnir, Y., Bartov, Y., Ben-Moshe, L., Frumkin, A., Lensky, N. G., Keinan, J., Gonen, L., & Enzel, Y. (2023). Holocene humid periods of the Levant – evidence from Dead Sea lake-levels. *Quaternary Science Reviews*, *318*, 108312. <https://doi.org/10.1016/j.quascirev.2023.108312>
+
+Grimm, V., Berger, U., Bastiansen, F., Eliassen, S., Ginot, V., Giske, J., Goss-Custard, J., Grand, T., Heinz, S. K., Huse, G., Huth, A., Jepsen, J. U., Jørgensen, C., Mooij, W. M., Müller, B., Pe’er, G., Piou, C., Railsback, S. F., Robbins, A. M., … DeAngelis, D. L. (2006). A standard protocol for describing individual-based and agent-based models. *Ecological Modelling*, *198*(1–2), 115–126. <https://doi.org/10.1016/j.ecolmodel.2006.04.023>
+
+Grimm, V., Railsback, S. F., Vincenot, C. E., Berger, U., Gallagher, C., DeAngelis, D. L., Edmonds, B., Ge, J., Giske, J., Groeneveld, J., Johnston, A. S. A., Milles, A., Nabe-Nielsen, J., Polhill, J. G., Radchuk, V., Rohwäder, M.-S., Stillman, R. A., Thiele, J. C., & Ayllón, D. (2020). The ODD Protocol for Describing Agent-Based and Other Simulation Models: A Second Update to Improve Clarity, Replication, and Structural Realism. *Journal of Artificial Societies and Social Simulation*, *23*(2), 7. <https://doi.org/10.18564/jasss.4259>
+
+Grimm, V., Revilla, E., Berger, U., Jeltsch, F., Mooij, W. M., Railsback, S. F., Thulke, H.-H., Weiner, J., Wiegand, T., & DeAngelis, D. L. (2005). Pattern-Oriented Modeling of Agent-Based Complex Systems: Lessons from Ecology. *Science*, *310*(5750), 987–991. <https://doi.org/10.1126/science.1116681>
+
+Günther, G., Clemen, T., Duttmann, R., Schütt, B., & Knitter, D. (2021). Of Animal Husbandry and Food Production—A First Step towards a Modular Agent-Based Modelling Platform for Socio-Ecological Dynamics. *Land*, *10*(12), Article 12. <https://doi.org/10.3390/land10121366>
+
+Haiman, M. (1992). *Early Settlement Patterns of the Negev Highlands. Analysis of the Findings of the Negev Emergency Survey 1979-1989 (hebrew).* [Ph.D.]. The Hebrew University of Jerusalem.
+
+Hammer, E. (2014). Local landscape organization of mobile pastoralists in southeastern Turkey. *Journal of Anthropological Archaeology*, *35*, 269–288. <https://doi.org/10.1016/j.jaa.2014.06.001>
+
+Hammer, E. (2025). *The Archaeology of Pastoralism, Mobility, and Society: Beyond the Grass Paradigm* (1st ed.). Cambridge University Press. <https://doi.org/10.1017/9781009561709>
+
+Hartvigsen, G. (2013). Carrying capacity, concept of. In *Encyclopedia of Biodiversity* (pp. 695–701). Elsevier. <https://doi.org/10.1016/b978-0-12-384719-5.00020-4>
+
+Herzog, I. (2020). Spatial Analysis Based On Cost Functions. In M. Gillings, P. Hacıgüzeller, & G. Lock (Eds.), *Archaeological Spatial Analysis: A Methodological Guide* (1st ed., pp. 333–358). Routledge. <https://doi.org/10.4324/9781351243858>
+
+Khazanov, A. M. (1984). *Nomads and the outside world* (1st ed). University of Wisconsin Press.
+
+Lake, M. W. (2014). Trends in Archaeological Simulation. *Journal of Archaeological Method and Theory*, *21*(2), 258–287. <https://doi.org/10.1007/s10816-013-9188-1>
+
+Lake, M. W. (2015). Explaining the Past with ABM: On Modelling Philosophy. In G. Wurzer, K. Kowarik, & H. Reschreiter, *Agent-based modeling and simulation in archaeology* (pp. 3–36). Springer International Publishing Switzerland.
+
+Lake, M. W. (2020). Spatial agent-based modelling. In M. Gillings, P. Hacıgüzeller, & G. Lock (Eds.), *Archaeological Spatial Analysis: A Methodological Guide* (1st ed., pp. 247–272). Routledge. <https://doi.org/10.4324/9781351243858>
+
+Langgut, D., & Finkelstein, I. (2023). Environment, subsistence strategies and settlement seasonality in the Negev Highlands (Israel) during the Bronze and Iron Ages: The palynological evidence. *PLOS ONE*, *18*(5), e0285358. <https://doi.org/10.1371/journal.pone.0285358>
+
+Lubel, I. (2026). *Human-Environment Relations in Space and Time During the Iron Age IIA in the Negev Highlands* [MA thesis]. The Hebrew University of Jerusalem.
+
+Lubel, I., & Davidovich, U. (in press). Spatial reorganization of pastoral nomads at times of economic intensification: Unlocking the Iron Age “wave” in the Negev Highlands, Israel. *PLOS ONE*.
+
+Mamalya, H., & Erickson-Gini, T. (2019). Naẖal Ẕin, Mount Eldad Fort: Preliminary Report. *Hadashot Arkheologiyot: Excavations and Surveys in Israel*, *131*. <https://www.jstor.org/stable/26904670>
+
+Meraiot, A., Meir, A., & Rosen, S. (2021). Scale, Landscape and Indigenous Bedouin Land Use: Spatial Order and Agricultural sedentarisation in the Negev Highland. *Nomadic Peoples*, *25*(1), 4–35. <https://doi.org/10.3197/np.2021.250102>
+
+Meroz, A. M., Yin, H., & Levin, N. (2023). Unveiling the impact of traditional land practices on natural vegetation using large-scale exclosures: National borders and military bases. *Journal of Arid Environments*, *211*, 104930. <https://doi.org/10.1016/j.jaridenv.2023.104930>
+
+Meshel, Z. (1974). *History of the Negev in the time of the kings of Judah (hebrew)* [Ph.D.]. Tel-Aviv University.
+
+Romanowska, I., Wren, C. D., & Crabtree, S. A. (2021). *Agent-Based Modeling for Archaeology* (Electronic). SFI Press. <https://doi.org/10.37911/9781947864382>
+
+Ron, M., Perlberg, A., Romem, E., Hoffman, O., Kagan, G., Gera, E., Winter-Livneh, R., Ramon, U., & Tzoar, A. (2024). *The Division of the Negev and Southern Judean Desert (The Southern District of NPA) into Ecological Units (hebrew)*. Open Landscape Institute (OLI). <https://deshe.org.il/en/open-landscape-institute-oli/>
+
+Rosen, B., & Finkelstein, I. (1992). Subsistence Patterns, Carrying Capacity and Settlement Oscillations in the Negev Highlands. *Palestine Exploration Quarterly*, *124*(1), 42–58. <https://doi.org/10.1179/peq.1992.124.1.42>
+
+Rosen, S. A. (2017). *Revolutions in the desert: The rise of mobile pastoralism in the Negev and the arid zones of the Southern Levant* (First edition). Routledge.
+
+Rothenberg, B. (1967). *Negev; archaeology in the Negev and the Arabah.* Masada.
+
+Salzman, P. C. (2004). *Pastoralists: Equality, hierarchy, and the state*. Westview.
+
+Seligman, N., Tadmor, N. H., & Raz, Z. (1962). *Range Survey of The Central Negev (hebrew)* (Bulletin No. 67). National and University Institute of Agriculture.
+
+Sion, O. (2014). The Archaeological Survey of Israel (hebrew). *Qadmoniot: A Journal for the Antiquities of Eretz-Israel and Bible Lands*, *47*(148), 58–66.
+
+Tobler, W. (1993). *Non-Isotropic Geographic Modeling*. <https://escholarship.org/uc/item/05r820mz>
 
 Watanabe, S. (2023). *Tree-Structured Parzen Estimator: Understanding Its Algorithm Components and Their Roles for Better Empirical Performance*. arXiv. <https://doi.org/10.48550/ARXIV.2304.11127>
+
+Yuill, R. S. (1971). The Standard Deviational Ellipse; An Updated Tool for Spatial Description. *Geografiska Annaler: Series B, Human Geography*, *53*(1), 28–39. <https://doi.org/10.1080/04353684.1971.11879353>
